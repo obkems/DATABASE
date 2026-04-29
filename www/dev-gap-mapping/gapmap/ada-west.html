@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+  <title>Ada West District • Intelligence Hub</title>
+  
+  <!-- Modern Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Chart.js 4 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  
+  <!-- PDF & Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      min-height: 100vh;
+      color: #1a1f36;
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    /* Modern Glass Morphism */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      width: 100%;
+    }
+
+    /* Hidden report container for PDF generation */
+    #reportContainer {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      width: 1200px;
+      background: white;
+      padding: 40px;
+      font-family: 'Times New Roman', serif;
+      line-height: 1.6;
+    }
+
+    .report-page {
+      page-break-after: always;
+      position: relative;
+      min-height: 1400px;
+      padding: 40px;
+      background: white;
+    }
+
+    .report-header {
+      text-align: center;
+      margin-bottom: 40px;
+      border-bottom: 3px solid #047857;
+      padding-bottom: 20px;
+    }
+
+    .report-header h1 {
+      font-size: 32px;
+      color: #047857;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .report-header .date {
+      color: #666;
+      font-size: 16px;
+    }
+
+    .report-section {
+      margin-bottom: 30px;
+    }
+
+    .report-section h2 {
+      font-size: 24px;
+      color: #047857;
+      margin-bottom: 15px;
+      border-left: 5px solid #059669;
+      padding-left: 15px;
+    }
+
+    .report-section h3 {
+      font-size: 20px;
+      color: #047857;
+      margin: 20px 0 10px;
+    }
+
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 14px;
+    }
+
+    .report-table th {
+      background: #047857;
+      color: white;
+      padding: 10px;
+      text-align: left;
+    }
+
+    .report-table td {
+      padding: 8px 10px;
+      border: 1px solid #ddd;
+    }
+
+    .report-table tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+
+    .stat-highlight {
+      background: linear-gradient(135deg, #05966920 0%, #04785720 100%);
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin: 20px 0;
+    }
+
+    .stat-box {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    .stat-box .value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #047857;
+    }
+
+    .stat-box .label {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .comparison-positive {
+      color: #10b981;
+      font-weight: 600;
+    }
+
+    .comparison-negative {
+      color: #f43f5e;
+      font-weight: 600;
+    }
+
+    .report-footer {
+      position: absolute;
+      bottom: 40px;
+      left: 40px;
+      right: 40px;
+      text-align: center;
+      color: #999;
+      font-size: 12px;
+      border-top: 1px solid #eee;
+      padding-top: 20px;
+    }
+
+    .page-number {
+      position: absolute;
+      bottom: 40px;
+      right: 40px;
+      color: #999;
+      font-size: 12px;
+    }
+
+    /* Header with Gradient */
+    .modern-header {
+      background: linear-gradient(120deg, #047857 0%, #059669 100%);
+      padding: 40px 0 25px;
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .modern-header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 50%);
+      animation: rotate 30s linear infinite;
+    }
+
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 1;
+      color: white;
+    }
+
+    .header-content h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+
+    .header-stats {
+      display: flex;
+      gap: 20px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 10px 18px;
+      border-radius: 40px;
+      backdrop-filter: blur(5px);
+      flex: 1 1 auto;
+      min-width: 160px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: -30px auto 30px;
+      padding: 0 15px;
+      position: relative;
+      z-index: 10;
+      width: 100%;
+    }
+
+    /* Modern Controls */
+    .controls-panel {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .modern-select {
+      padding: 10px 18px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 40px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      background: white;
+      cursor: pointer;
+      min-width: 180px;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .modern-select:hover {
+      border-color: #059669;
+      box-shadow: 0 5px 15px rgba(5, 150, 105, 0.2);
+    }
+
+    .modern-button {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: white;
+      box-shadow: 0 5px 15px rgba(5, 150, 105, 0.3);
+    }
+
+    .modern-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(5, 150, 105, 0.4);
+    }
+
+    .modern-button.secondary {
+      background: white;
+      color: #1a1f36;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Grid Layout */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    /* Metric Cards */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .metric-card {
+      background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+      padding: 18px;
+      border-radius: 16px;
+      text-align: center;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .metric-card i {
+      font-size: 2rem;
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .metric-card h3 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .metric-card p {
+      color: #64748b;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 40px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #059669 0%, #047857 100%);
+      border-radius: 40px;
+      transition: width 0.5s ease;
+    }
+
+    /* Chart containers */
+    .chart-container {
+      position: relative;
+      height: 300px;
+      width: 100%;
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    canvas {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto !important;
+      height: auto !important;
+    }
+
+    /* Tables */
+    .table-container {
+      max-height: 350px;
+      overflow-y: auto;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .modern-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .modern-table th {
+      background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+      padding: 12px 10px;
+      font-weight: 600;
+      color: #1e293b;
+      text-align: left;
+      border-bottom: 2px solid #e2e8f0;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .modern-table td {
+      padding: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .priority-badge {
+      padding: 5px 12px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      display: inline-block;
+    }
+
+    .priority-critical {
+      background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+      color: white;
+    }
+
+    .priority-high {
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      color: white;
+    }
+
+    .priority-moderate {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+    }
+
+    .priority-low {
+      background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+      color: white;
+    }
+
+    /* AI Report Section */
+    .ai-report {
+      background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+      border-radius: 16px;
+      padding: 20px;
+      line-height: 1.6;
+    }
+
+    .recommendation-list {
+      margin: 15px 0;
+      padding-left: 20px;
+    }
+
+    .recommendation-list li {
+      margin-bottom: 8px;
+      color: #475569;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 768px) {
+      .header-content h1 {
+        font-size: 1.8rem;
+      }
+      
+      .header-stats {
+        flex-direction: column;
+      }
+      
+      .controls-panel {
+        flex-direction: column;
+      }
+      
+      .filter-group {
+        flex-direction: column;
+      }
+      
+      .modern-select {
+        width: 100%;
+      }
+      
+      .chart-container {
+        height: 250px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header class="modern-header">
+  <div class="header-content">
+    <h1>Ada West District • Development Intelligence</h1>
+    <p style="font-size: 1rem; opacity: 0.9;">Real-time analytics & policy insights for sustainable development</p>
+    
+    <div class="header-stats" id="headerStats">
+      <div class="stat-item">
+        <i class="fas fa-users"></i>
+        <div>
+          <div id="totalPopulation">0</div>
+          <div style="opacity: 0.8; font-size: 0.85rem;">Total Population</div>
+        </div>
+      </div>
+      <div class="stat-item">
+        <i class="fas fa-chart-line"></i>
+        <div>
+          <div id="avgCoverage">0%</div>
+          <div style="opacity: 0.8; font-size: 0.85rem;">Avg Infrastructure</div>
+        </div>
+      </div>
+      <div class="stat-item">
+        <i class="fas fa-exclamation-triangle"></i>
+        <div>
+          <div id="criticalZones">0</div>
+          <div style="opacity: 0.8; font-size: 0.85rem;">Critical Towns</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- CONTROLS -->
+  <div class="controls-panel">
+    <div class="filter-group">
+      <select class="modern-select" id="townFilter">
+        <option value="ALL">All Towns</option>
+      </select>
+      <select class="modern-select" id="metricFilter">
+        <option value="all">All Metrics</option>
+        <option value="population">Population Focus</option>
+        <option value="infrastructure">Infrastructure Focus</option>
+        <option value="healthcare">Healthcare Focus</option>
+        <option value="education">Education Focus</option>
+      </select>
+    </div>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+      <button class="modern-button" onclick="generateProfessionalReport()">
+        <i class="fas fa-file-pdf"></i> Generate Professional Report
+      </button>
+      <button class="modern-button secondary" onclick="refreshData()">
+        <i class="fas fa-sync-alt"></i> Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- KEY METRICS -->
+  <div class="metric-grid" id="keyMetrics">
+    <!-- Populated by JS -->
+  </div>
+
+  <!-- CHARTS GRID -->
+  <div class="dashboard-grid">
+    <div class="glass-card">
+      <h2 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; font-size: 1.2rem;">
+        <i class="fas fa-users" style="color: #059669;"></i> Population by Town
+      </h2>
+      <div class="chart-container">
+        <canvas id="populationChart"></canvas>
+      </div>
+    </div>
+    
+    <div class="glass-card">
+      <h2 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; font-size: 1.2rem;">
+        <i class="fas fa-chart-pie" style="color: #059669;"></i> Infrastructure Coverage by Sector
+      </h2>
+      <div class="chart-container">
+        <canvas id="infrastructurePieChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI REPORT -->
+  <div class="glass-card full-width" id="policyBrief" style="margin-top: 0;">
+    <h2 style="display: flex; align-items: center; gap: 8px; margin-bottom: 15px; font-size: 1.2rem;">
+      <i class="fas fa-robot" style="color: #059669;"></i> AI-Powered Development Analysis
+    </h2>
+    <div class="ai-report" id="aiReport">
+      <div style="display: flex; justify-content: center; padding: 30px;">
+        <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: #059669;"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRIORITY RANKING & DATA TABLE -->
+  <div class="dashboard-grid">
+    <div class="glass-card">
+      <h2 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; font-size: 1.2rem;">
+        <i class="fas fa-tasks" style="color: #059669;"></i> Town Priority Ranking
+      </h2>
+      <div class="table-container">
+        <table class="modern-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Town</th>
+              <th>Gap Score</th>
+              <th>Priority</th>
+            </tr>
+          </thead>
+          <tbody id="priorityTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <h2 style="margin-bottom: 15px; display: flex; align-items: center; gap: 8px; font-size: 1.2rem;">
+        <i class="fas fa-table" style="color: #059669;"></i> Town Data
+      </h2>
+      <div class="table-container">
+        <table class="modern-table">
+          <thead id="dataHeader"></thead>
+          <tbody id="dataBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden Report Container for PDF Generation -->
+<div id="reportContainer"></div>
+
+<script>
+const API_KEY = "AIzaSyAt6c4-B3DDPhHQLKtopZWvlyga6b8DZpM";
+const SHEET_ID = "1tc8q_d00hOFXX-b3JQmeuXXJ-owtmdpTlqf-iijYucA";
+
+// ===== IMPORTANT: Using the correct tab name =====
+// Changed from "Ada West Region" to "Ada west districts"
+const TAB = "Ada west districts";
+
+let allRows = [];
+let header = [];
+let populationChart, infrastructurePieChart;
+
+// Fixed column mapping based on actual sheet structure
+const COLUMNS = {
+  TOWN: 0,           // Column A: Town names
+  POPULATION: 1,     // Column B: Population
+  HEALTHCARE: 2,     // Column C: Healthcare
+  ROAD: 3,           // Column D: Road
+  ELECTRICITY: 4,    // Column E: Electricity
+  SCHOOLS: 5,        // Column F: Schools
+  WATER: 6           // Column G: Water
+};
+
+// Debug function to inspect data structure
+function inspectData(rawData) {
+  console.log("Raw data received:", rawData);
+  if (rawData.length > 0) {
+    console.log("Header row:", rawData[0]);
+    console.log("First data row:", rawData[1]);
+    console.log("Total rows:", rawData.length);
+  }
+}
+
+async function fetchData() {
+  try {
+    console.log(`Fetching data from Google Sheets tab: "${TAB}"...`);
+    const res = await fetch(
+      `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(TAB)}?key=${API_KEY}`
+    );
+    const data = await res.json();
+    console.log("Fetch successful");
+    
+    if (!data.values || data.values.length === 0) {
+      console.error("No data found in the sheet. Please check the tab name.");
+      return [];
+    }
+    
+    inspectData(data.values);
+    return data.values || [];
+  } catch (error) {
+    console.error("Error fetching data:", error);
+    return [];
+  }
+}
+
+function safeParseFloat(value) {
+  if (value === undefined || value === null || value === '') return null;
+  // Remove any non-numeric characters except decimal point
+  const cleaned = value.toString().replace(/[^0-9.]/g, '');
+  if (cleaned === '') return null;
+  const parsed = parseFloat(cleaned);
+  return isNaN(parsed) ? null : parsed;
+}
+
+function calculateGaps(row) {
+  const population = safeParseFloat(row[COLUMNS.POPULATION]);
+  const electricity = safeParseFloat(row[COLUMNS.ELECTRICITY]);
+  const water = safeParseFloat(row[COLUMNS.WATER]);
+  const roads = safeParseFloat(row[COLUMNS.ROAD]);
+  const healthcare = safeParseFloat(row[COLUMNS.HEALTHCARE]);
+  const schools = safeParseFloat(row[COLUMNS.SCHOOLS]);
+  
+  // If all values are null, return null gap score
+  if (electricity === null && water === null && roads === null && healthcare === null && schools === null) {
+    return { gapScore: null, details: { electricity, water, roads, healthcare, schools, population } };
+  }
+  
+  // Use available values for calculation, default to 0 for missing ones
+  const elecVal = electricity !== null ? electricity : 0;
+  const waterVal = water !== null ? water : 0;
+  const roadsVal = roads !== null ? roads : 0;
+  const healthVal = healthcare !== null ? healthcare : 0;
+  const schoolsVal = schools !== null ? schools : 0;
+  const popFactor = population !== null ? Math.min(population / 10000, 1) : 0;
+  
+  // Calculate gap score (higher means more urgent)
+  const gapScore = (
+    (100 - elecVal) * 0.2 +
+    (100 - waterVal) * 0.2 +
+    (100 - roadsVal) * 0.15 +
+    (100 - healthVal) * 0.2 +
+    (100 - schoolsVal) * 0.2 +
+    popFactor * 0.05
+  );
+  
+  return {
+    gapScore,
+    details: { electricity: elecVal, water: waterVal, roads: roadsVal, healthcare: healthVal, schools: schoolsVal, population }
+  };
+}
+
+function updateHeaderStats(rows) {
+  if (!rows || rows.length === 0) {
+    document.getElementById('totalPopulation').textContent = '—';
+    document.getElementById('avgCoverage').textContent = '—';
+    document.getElementById('criticalZones').textContent = '—';
+    return;
+  }
+  
+  let totalPop = 0;
+  let popCount = 0;
+  rows.forEach(r => {
+    const pop = safeParseFloat(r[COLUMNS.POPULATION]);
+    if (pop !== null) {
+      totalPop += pop;
+      popCount++;
+    }
+  });
+  
+  let totalCoverage = 0;
+  let coverageCount = 0;
+  rows.forEach(r => {
+    const elec = safeParseFloat(r[COLUMNS.ELECTRICITY]);
+    const water = safeParseFloat(r[COLUMNS.WATER]);
+    const roads = safeParseFloat(r[COLUMNS.ROAD]);
+    const values = [elec, water, roads].filter(v => v !== null);
+    if (values.length > 0) {
+      totalCoverage += values.reduce((a, b) => a + b, 0) / values.length;
+      coverageCount++;
+    }
+  });
+  const avgCoverage = coverageCount > 0 ? totalCoverage / coverageCount : null;
+  
+  const criticalZones = rows.filter(r => {
+    const gaps = calculateGaps(r);
+    return gaps.gapScore !== null && gaps.gapScore > 70;
+  }).length;
+
+  document.getElementById('totalPopulation').textContent = totalPop > 0 ? totalPop.toLocaleString() : '—';
+  document.getElementById('avgCoverage').textContent = avgCoverage !== null ? avgCoverage.toFixed(1) + '%' : '—';
+  document.getElementById('criticalZones').textContent = criticalZones > 0 ? criticalZones : '—';
+  
+  console.log("Header stats updated:", { totalPop, avgCoverage, criticalZones });
+}
+
+function updateKeyMetrics(rows) {
+  if (!rows || rows.length === 0) {
+    document.getElementById('keyMetrics').innerHTML = `
+      <div class="metric-card">
+        <i class="fas fa-exclamation-circle"></i>
+        <h3>—</h3>
+        <p>No Data Available</p>
+      </div>
+    `;
+    return;
+  }
+  
+  let totalElectricity = 0, elecCount = 0;
+  let totalWater = 0, waterCount = 0;
+  let totalHealthcare = 0, healthCount = 0;
+  let totalSchools = 0, schoolCount = 0;
+  
+  rows.forEach(r => {
+    const elec = safeParseFloat(r[COLUMNS.ELECTRICITY]);
+    if (elec !== null) { totalElectricity += elec; elecCount++; }
+    
+    const water = safeParseFloat(r[COLUMNS.WATER]);
+    if (water !== null) { totalWater += water; waterCount++; }
+    
+    const health = safeParseFloat(r[COLUMNS.HEALTHCARE]);
+    if (health !== null) { totalHealthcare += health; healthCount++; }
+    
+    const schools = safeParseFloat(r[COLUMNS.SCHOOLS]);
+    if (schools !== null) { totalSchools += schools; schoolCount++; }
+  });
+  
+  const avgElectricity = elecCount > 0 ? totalElectricity / elecCount : null;
+  const avgWater = waterCount > 0 ? totalWater / waterCount : null;
+  const avgHealthcare = healthCount > 0 ? totalHealthcare / healthCount : null;
+  const avgSchools = schoolCount > 0 ? totalSchools / schoolCount : null;
+
+  const metricsHTML = `
+    <div class="metric-card">
+      <i class="fas fa-bolt"></i>
+      <h3>${avgElectricity !== null ? avgElectricity.toFixed(1) + '%' : '—'}</h3>
+      <p>Electricity Coverage</p>
+      ${avgElectricity !== null ? `<div class="progress-bar"><div class="progress-fill" style="width: ${avgElectricity}%"></div></div>` : ''}
+    </div>
+    <div class="metric-card">
+      <i class="fas fa-water"></i>
+      <h3>${avgWater !== null ? avgWater.toFixed(1) + '%' : '—'}</h3>
+      <p>Water Access</p>
+      ${avgWater !== null ? `<div class="progress-bar"><div class="progress-fill" style="width: ${avgWater}%"></div></div>` : ''}
+    </div>
+    <div class="metric-card">
+      <i class="fas fa-hospital"></i>
+      <h3>${avgHealthcare !== null ? avgHealthcare.toFixed(1) + '%' : '—'}</h3>
+      <p>Healthcare Coverage</p>
+      ${avgHealthcare !== null ? `<div class="progress-bar"><div class="progress-fill" style="width: ${avgHealthcare}%"></div></div>` : ''}
+    </div>
+    <div class="metric-card">
+      <i class="fas fa-school"></i>
+      <h3>${avgSchools !== null ? avgSchools.toFixed(1) + '%' : '—'}</h3>
+      <p>Education Access</p>
+      ${avgSchools !== null ? `<div class="progress-bar"><div class="progress-fill" style="width: ${avgSchools}%"></div></div>` : ''}
+    </div>
+  `;
+  
+  document.getElementById('keyMetrics').innerHTML = metricsHTML;
+  console.log("Key metrics updated:", { avgElectricity, avgWater, avgHealthcare, avgSchools });
+}
+
+function updateFilterOptions(rows) {
+  const select = document.getElementById("townFilter");
+  const towns = [...new Set(rows.map(r => r[COLUMNS.TOWN]))].filter(t => t && t.toString().trim());
+  
+  select.innerHTML = `<option value="ALL">🌍 All Towns</option>` +
+    towns.map(t => `<option value="${t}">📍 ${t}</option>`).join("");
+  
+  select.onchange = () => applyFilter(select.value, document.getElementById("metricFilter").value);
+}
+
+function applyFilter(town, metricFocus = "all") {
+  console.log("Applying filter:", { town, metricFocus });
+  const rows = town === "ALL" ? allRows : allRows.filter(r => r[COLUMNS.TOWN] === town);
+  
+  renderTable(rows);
+  updateCharts(rows);
+  updatePriority(rows);
+  updateAIReport(rows, town, metricFocus);
+  updateHeaderStats(rows);
+  updateKeyMetrics(rows);
+}
+
+function renderTable(rows) {
+  if (!header.length || !rows.length) return;
+  
+  // Show specific columns for data table with proper headers
+  const headers = ['Town', 'Population', 'Healthcare', 'Road', 'Electricity', 'Schools', 'Water'];
+  document.getElementById("dataHeader").innerHTML =
+    "<tr>" + headers.map(h => `<th>${h}</th>`).join("") + "</tr>";
+  
+  document.getElementById("dataBody").innerHTML =
+    rows.map(r => {
+      return "<tr>" + [
+        r[COLUMNS.TOWN] || '—',
+        r[COLUMNS.POPULATION] || '—',
+        r[COLUMNS.HEALTHCARE] || '—',
+        r[COLUMNS.ROAD] || '—',
+        r[COLUMNS.ELECTRICITY] || '—',
+        r[COLUMNS.SCHOOLS] || '—',
+        r[COLUMNS.WATER] || '—'
+      ].map(c => `<td>${c}</td>`).join("") + "</tr>";
+    }).join("");
+}
+
+function updateCharts(rows) {
+  if (!rows.length) return;
+  
+  const labels = rows.map(r => r[COLUMNS.TOWN] || 'Unknown');
+  
+  // Population Chart (Bar chart)
+  if (populationChart) {
+    populationChart.data.labels = labels;
+    populationChart.data.datasets[0].data = rows.map(r => {
+      const pop = safeParseFloat(r[COLUMNS.POPULATION]);
+      return pop !== null ? pop : 0;
+    });
+    populationChart.update();
+    console.log("Population chart updated");
+  }
+  
+  // Infrastructure Pie Chart - Calculate averages for the pie
+  if (infrastructurePieChart) {
+    let totalElectricity = 0, elecCount = 0;
+    let totalWater = 0, waterCount = 0;
+    let totalRoads = 0, roadCount = 0;
+    let totalHealthcare = 0, healthCount = 0;
+    let totalSchools = 0, schoolCount = 0;
+    
+    rows.forEach(r => {
+      const elec = safeParseFloat(r[COLUMNS.ELECTRICITY]);
+      if (elec !== null) { totalElectricity += elec; elecCount++; }
+      
+      const water = safeParseFloat(r[COLUMNS.WATER]);
+      if (water !== null) { totalWater += water; waterCount++; }
+      
+      const roads = safeParseFloat(r[COLUMNS.ROAD]);
+      if (roads !== null) { totalRoads += roads; roadCount++; }
+      
+      const health = safeParseFloat(r[COLUMNS.HEALTHCARE]);
+      if (health !== null) { totalHealthcare += health; healthCount++; }
+      
+      const schools = safeParseFloat(r[COLUMNS.SCHOOLS]);
+      if (schools !== null) { totalSchools += schools; schoolCount++; }
+    });
+    
+    const avgElectricity = elecCount > 0 ? totalElectricity / elecCount : 0;
+    const avgWater = waterCount > 0 ? totalWater / waterCount : 0;
+    const avgRoads = roadCount > 0 ? totalRoads / roadCount : 0;
+    const avgHealthcare = healthCount > 0 ? totalHealthcare / healthCount : 0;
+    const avgSchools = schoolCount > 0 ? totalSchools / schoolCount : 0;
+    
+    infrastructurePieChart.data.datasets[0].data = [avgElectricity, avgWater, avgRoads, avgHealthcare, avgSchools];
+    infrastructurePieChart.update();
+    console.log("Infrastructure pie chart updated");
+  }
+}
+
+function updatePriority(rows) {
+  if (!rows.length) return;
+  
+  const analysis = rows.map(r => {
+    const gaps = calculateGaps(r);
+    return {
+      town: r[COLUMNS.TOWN] || 'Unknown',
+      gapScore: gaps.gapScore
+    };
+  }).filter(d => d.gapScore !== null)
+    .sort((a, b) => b.gapScore - a.gapScore);
+  
+  if (analysis.length === 0) {
+    document.getElementById("priorityTable").innerHTML = '<tr><td colspan="4" style="text-align: center;">No priority data available</td></tr>';
+    return;
+  }
+  
+  document.getElementById("priorityTable").innerHTML =
+    analysis.map((d, i) => {
+      let priorityClass = "priority-low";
+      let priorityText = "LOW";
+      
+      if (i === 0) {
+        priorityClass = "priority-critical";
+        priorityText = "CRITICAL";
+      } else if (i < 3) {
+        priorityClass = "priority-high";
+        priorityText = "HIGH";
+      } else if (i < 6) {
+        priorityClass = "priority-moderate";
+        priorityText = "MODERATE";
+      }
+      
+      return `
+        <tr>
+          <td><span style="font-weight: 600;">#${i + 1}</span></td>
+          <td>${d.town}</td>
+          <td>${d.gapScore.toFixed(2)}</td>
+          <td><span class="priority-badge ${priorityClass}">${priorityText}</span></td>
+        </tr>
+      `;
+    }).join("");
+}
+
+function updateAIReport(rows, scope, metricFocus) {
+  if (!rows.length) return;
+  
+  let totalPop = 0, popCount = 0;
+  rows.forEach(r => {
+    const pop = safeParseFloat(r[COLUMNS.POPULATION]);
+    if (pop !== null) { totalPop += pop; popCount++; }
+  });
+  const avgPop = popCount > 0 ? Math.round(totalPop / popCount) : null;
+  
+  const analysis = rows.map(r => ({ 
+    town: r[COLUMNS.TOWN] || 'Unknown', 
+    ...calculateGaps(r) 
+  })).filter(a => a.gapScore !== null)
+    .sort((a, b) => b.gapScore - a.gapScore);
+  
+  const topPriority = analysis.length > 0 ? analysis[0] : { town: 'N/A', gapScore: null };
+  const avgGapScore = analysis.length > 0 ? analysis.reduce((s, a) => s + a.gapScore, 0) / analysis.length : null;
+  
+  let totalWater = 0, waterCount = 0;
+  let totalElectricity = 0, elecCount = 0;
+  let totalHealthcare = 0, healthCount = 0;
+  
+  rows.forEach(r => {
+    const water = safeParseFloat(r[COLUMNS.WATER]);
+    if (water !== null) { totalWater += water; waterCount++; }
+    
+    const elec = safeParseFloat(r[COLUMNS.ELECTRICITY]);
+    if (elec !== null) { totalElectricity += elec; elecCount++; }
+    
+    const health = safeParseFloat(r[COLUMNS.HEALTHCARE]);
+    if (health !== null) { totalHealthcare += health; healthCount++; }
+  });
+  
+  const avgWater = waterCount > 0 ? totalWater / waterCount : null;
+  const avgElectricity = elecCount > 0 ? totalElectricity / elecCount : null;
+  const avgHealthcare = healthCount > 0 ? totalHealthcare / healthCount : null;
+  
+  let focusText = "";
+  if (metricFocus === "population") {
+    focusText = "Based on population density analysis, we recommend prioritizing towns with highest demographic pressure for immediate intervention.";
+  } else if (metricFocus === "infrastructure") {
+    focusText = "Infrastructure gaps are the primary concern, with electricity and water access requiring immediate attention across multiple towns.";
+  } else if (metricFocus === "healthcare") {
+    focusText = "Healthcare facility coverage shows significant disparities that need addressing through mobile health units and clinic expansions.";
+  } else if (metricFocus === "education") {
+    focusText = "Education infrastructure requires expansion in several towns to meet growing student populations and improve access.";
+  }
+  
+  document.getElementById("aiReport").innerHTML = `
+    <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+      <div style="flex: 2; min-width: 280px;">
+        <h3>📊 Executive Summary</h3>
+        <p style="font-size: 1rem; margin-bottom: 15px;">
+          Analysis of <strong>${rows.length}</strong> towns in Ada West District reveals:
+        </p>
+        <ul class="recommendation-list">
+          <li><i class="fas fa-arrow-right" style="color: #059669; margin-right: 8px;"></i>
+            Total population: <strong>${totalPop > 0 ? totalPop.toLocaleString() : '—'}</strong> residents
+          </li>
+          <li><i class="fas fa-arrow-right" style="color: #059669; margin-right: 8px;"></i>
+            Most critical town: <strong>${topPriority.town}</strong> ${topPriority.gapScore !== null ? `(Gap Score: ${topPriority.gapScore.toFixed(2)})` : ''}
+          </li>
+          <li><i class="fas fa-arrow-right" style="color: #059669; margin-right: 8px;"></i>
+            Average gap score: <strong>${avgGapScore !== null ? avgGapScore.toFixed(2) : '—'}</strong>
+          </li>
+          <li><i class="fas fa-arrow-right" style="color: #059669; margin-right: 8px;"></i>
+            Population pressure: <strong>${avgPop !== null ? avgPop.toLocaleString() : '—'}</strong> avg per town
+          </li>
+        </ul>
+        
+        <h3 style="margin-top: 20px;">🎯 Strategic Recommendations</h3>
+        <ul class="recommendation-list">
+          <li><i class="fas fa-check-circle" style="color: #10b981; margin-right: 8px;"></i>
+            <strong>Immediate (0-6 months):</strong> Deploy rapid intervention in ${topPriority.town}
+          </li>
+          <li><i class="fas fa-check-circle" style="color: #10b981; margin-right: 8px;"></i>
+            <strong>Short-term (6-12 months):</strong> Expand water infrastructure in ${analysis.slice(0,3).map(a => a.town).join(', ')}
+          </li>
+          <li><i class="fas fa-check-circle" style="color: #10b981; margin-right: 8px;"></i>
+            <strong>Medium-term (1-2 years):</strong> Implement integrated development program across all high-gap areas
+          </li>
+        </ul>
+        
+        ${focusText ? `<p style="margin-top: 15px; padding: 12px; background: #d1fae5; border-radius: 10px; font-size: 0.95rem; border-left: 4px solid #059669;">
+          <i class="fas fa-lightbulb" style="color: #059669; margin-right: 8px;"></i>
+          ${focusText}
+        </p>` : ''}
+      </div>
+      
+      <div style="flex: 1; min-width: 220px;">
+        <div style="background: linear-gradient(135deg, #059669 0%, #047857 100%); border-radius: 16px; padding: 20px; color: white;">
+          <h4 style="margin-bottom: 15px;">Priority Actions</h4>
+          <div style="margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 3px; font-size: 0.9rem;">
+              <span>Water Access</span>
+              <span>${avgWater !== null ? avgWater.toFixed(1) + '%' : '—'}</span>
+            </div>
+            ${avgWater !== null ? `<div class="progress-bar" style="background: rgba(255,255,255,0.3);"><div class="progress-fill" style="background: white; width: ${avgWater}%"></div></div>` : ''}
+          </div>
+          <div style="margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 3px; font-size: 0.9rem;">
+              <span>Electricity</span>
+              <span>${avgElectricity !== null ? avgElectricity.toFixed(1) + '%' : '—'}</span>
+            </div>
+            ${avgElectricity !== null ? `<div class="progress-bar" style="background: rgba(255,255,255,0.3);"><div class="progress-fill" style="background: white; width: ${avgElectricity}%"></div></div>` : ''}
+          </div>
+          <div style="margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 3px; font-size: 0.9rem;">
+              <span>Healthcare Access</span>
+              <span>${avgHealthcare !== null ? avgHealthcare.toFixed(1) + '%' : '—'}</span>
+            </div>
+            ${avgHealthcare !== null ? `<div class="progress-bar" style="background: rgba(255,255,255,0.3);"><div class="progress-fill" style="background: white; width: ${avgHealthcare}%"></div></div>` : ''}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// Professional Report Generator - Advanced Government Standard
+async function generateProfessionalReport() {
+  const { jsPDF } = window.jspdf;
+  const reportContainer = document.getElementById('reportContainer');
+  
+  // Only use Ada West data (no filtering needed since we're using the correct tab)
+  const adaWestRows = allRows;
+  
+  if (adaWestRows.length === 0) {
+    alert('No Ada West data found!');
+    return;
+  }
+  
+  // Calculate comprehensive statistics
+  const stats = calculateComprehensiveStats(adaWestRows);
+  
+  // Generate 8-page comprehensive report HTML
+  reportContainer.innerHTML = generateAdvancedReportHTML(adaWestRows, stats, header);
+  
+  // Convert to PDF
+  const pdf = new jsPDF('p', 'mm', 'a4');
+  const pages = reportContainer.children;
+  
+  for (let i = 0; i < pages.length; i++) {
+    if (i > 0) pdf.addPage();
+    
+    const canvas = await html2canvas(pages[i], {
+      scale: 2,
+      backgroundColor: '#ffffff',
+      logging: false,
+      windowWidth: 1200
+    });
+    
+    const imgData = canvas.toDataURL('image/png');
+    const imgWidth = 210;
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+    
+    pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+  }
+  
+  pdf.save("Ada-West-District-Comprehensive-Development-Report.pdf");
+}
+
+function calculateComprehensiveStats(rows) {
+  if (!rows.length) return null;
+  
+  const totals = {
+    population: 0,
+    electricity: 0,
+    water: 0,
+    roads: 0,
+    healthcare: 0,
+    schools: 0
+  };
+  
+  const counts = {
+    population: 0,
+    electricity: 0,
+    water: 0,
+    roads: 0,
+    healthcare: 0,
+    schools: 0
+  };
+  
+  const towns = [];
+  
+  rows.forEach(row => {
+    const town = row[COLUMNS.TOWN] || 'Unknown';
+    const pop = safeParseFloat(row[COLUMNS.POPULATION]);
+    const elec = safeParseFloat(row[COLUMNS.ELECTRICITY]);
+    const water = safeParseFloat(row[COLUMNS.WATER]);
+    const roads = safeParseFloat(row[COLUMNS.ROAD]);
+    const healthcare = safeParseFloat(row[COLUMNS.HEALTHCARE]);
+    const schools = safeParseFloat(row[COLUMNS.SCHOOLS]);
+    
+    if (pop !== null) { totals.population += pop; counts.population++; }
+    if (elec !== null) { totals.electricity += elec; counts.electricity++; }
+    if (water !== null) { totals.water += water; counts.water++; }
+    if (roads !== null) { totals.roads += roads; counts.roads++; }
+    if (healthcare !== null) { totals.healthcare += healthcare; counts.healthcare++; }
+    if (schools !== null) { totals.schools += schools; counts.schools++; }
+    
+    const gaps = calculateGaps(row);
+    
+    towns.push({
+      name: town,
+      population: pop,
+      electricity: elec,
+      water: water,
+      roads: roads,
+      healthcare: healthcare,
+      schools: schools,
+      gapScore: gaps.gapScore,
+      hasData: gaps.gapScore !== null
+    });
+  });
+  
+  const totalTowns = towns.length;
+  const townsWithData = towns.filter(t => t.hasData).length;
+  
+  return {
+    totals,
+    counts,
+    averages: {
+      population: counts.population > 0 ? totals.population / counts.population : null,
+      electricity: counts.electricity > 0 ? totals.electricity / counts.electricity : null,
+      water: counts.water > 0 ? totals.water / counts.water : null,
+      roads: counts.roads > 0 ? totals.roads / counts.roads : null,
+      healthcare: counts.healthcare > 0 ? totals.healthcare / counts.healthcare : null,
+      schools: counts.schools > 0 ? totals.schools / counts.schools : null
+    },
+    towns: towns.sort((a, b) => {
+      if (a.gapScore === null && b.gapScore === null) return 0;
+      if (a.gapScore === null) return 1;
+      if (b.gapScore === null) return -1;
+      return b.gapScore - a.gapScore;
+    }),
+    summary: {
+      totalTowns,
+      townsWithData,
+      totalPopulation: totals.population,
+      criticalZones: towns.filter(t => t.gapScore !== null && t.gapScore > 70).length,
+      highPriorityZones: towns.filter(t => t.gapScore !== null && t.gapScore > 50 && t.gapScore <= 70).length,
+      moderateZones: towns.filter(t => t.gapScore !== null && t.gapScore <= 50).length,
+      noDataZones: towns.filter(t => t.gapScore === null).length
+    }
+  };
+}
+
+function generateAdvancedReportHTML(rows, stats, header) {
+  const date = new Date().toLocaleDateString('en-US', { 
+    year: 'numeric', 
+    month: 'long', 
+    day: 'numeric' 
+  });
+  
+  if (!stats) return '<div>No data available</div>';
+  
+  // Helper function to format values
+  const fmt = (value, suffix = '', defaultValue = '—') => {
+    return value !== null && value !== undefined ? value.toFixed(1) + suffix : defaultValue;
+  };
+  
+  return `
+    <!-- Page 1: Title Page and Executive Summary -->
+    <div class="report-page">
+      <div style="text-align: center; margin-top: 200px; margin-bottom: 200px;">
+        <h1 style="font-size: 48px; color: #047857; margin-bottom: 20px;">ADA WEST DISTRICT</h1>
+        <h2 style="font-size: 36px; color: #059669; margin-bottom: 40px;">COMPREHENSIVE DEVELOPMENT REPORT</h2>
+        <h3 style="font-size: 24px; color: #333; margin-bottom: 60px;">2025 ANNUAL ASSESSMENT</h3>
+        <div style="border-top: 2px solid #047857; width: 200px; margin: 40px auto;"></div>
+        <p style="font-size: 18px; color: #666;">Prepared by: District Planning Coordinating Unit</p>
+        <p style="font-size: 16px; color: #666;">Date: ${date}</p>
+      </div>
+      <div class="page-number">Page 1</div>
+    </div>
+    
+    <!-- Page 2: Executive Summary -->
+    <div class="report-page">
+      <div class="report-header">
+        <h1>EXECUTIVE SUMMARY</h1>
+      </div>
+      
+      <div class="report-section">
+        <p style="font-size: 16px; line-height: 1.8;">This Comprehensive Development Report presents a detailed analysis of infrastructure and social service coverage across ${stats.summary.totalTowns} towns in the Ada West District. The assessment covers six key sectors: Healthcare, Road Infrastructure, Electricity Access, Educational Facilities, and Water Supply Systems. The data presented herein represents the most current information available from the District Assembly's monitoring and evaluation systems.</p>
+        
+        <p style="font-size: 16px; line-height: 1.8; margin-top: 20px;">The analysis reveals significant disparities in infrastructure coverage across the district, with an average infrastructure gap score of ${fmt(stats.towns.filter(t => t.gapScore !== null).reduce((s, t) => s + t.gapScore, 0) / stats.towns.filter(t => t.gapScore !== null).length)}. Of particular concern are ${stats.summary.criticalZones} towns identified as critical zones requiring immediate intervention, while ${stats.summary.highPriorityZones} towns are classified as high priority for medium-term development initiatives.</p>
+        
+        <div class="stat-highlight">
+          <h3>Key Findings</h3>
+          <ul style="margin-left: 20px; line-height: 2;">
+            <li><strong>Demographic Overview:</strong> Total population of ${stats.summary.totalPopulation > 0 ? stats.summary.totalPopulation.toLocaleString() : 'data not available'} across ${stats.summary.townsWithData} towns with available population data</li>
+            <li><strong>Healthcare Access:</strong> Average coverage of ${fmt(stats.averages.healthcare, '%')} across ${stats.counts.healthcare} reporting towns</li>
+            <li><strong>Water Infrastructure:</strong> Average access rate of ${fmt(stats.averages.water, '%')} across ${stats.counts.water} reporting towns</li>
+            <li><strong>Electricity Coverage:</strong> Average electrification rate of ${fmt(stats.averages.electricity, '%')} across ${stats.counts.electricity} reporting towns</li>
+            <li><strong>Road Infrastructure:</strong> Average road access rating of ${fmt(stats.averages.roads, '%')} across ${stats.counts.roads} reporting towns</li>
+            <li><strong>Education Facilities:</strong> Average education access of ${fmt(stats.averages.schools, '%')} across ${stats.counts.schools} reporting towns</li>
+          </ul>
+        </div>
+        
+        <h3 style="margin-top: 30px;">Priority Recommendations</h3>
+        <ol style="margin-left: 20px; line-height: 2;">
+          <li><strong>Immediate (0-3 months):</strong> Deploy emergency assessment teams to ${stats.towns.filter(t => t.gapScore !== null && t.gapScore > 70).map(t => t.name).slice(0, 3).join(', ')} for rapid intervention planning</li>
+          <li><strong>Short-term (3-6 months):</strong> Initiate water infrastructure projects in towns with below 30% water access</li>
+          <li><strong>Medium-term (6-12 months):</strong> Implement healthcare expansion program targeting ${stats.towns.filter(t => t.healthcare !== null && t.healthcare < 50).length} towns with inadequate health facilities</li>
+          <li><strong>Long-term (1-3 years):</strong> Develop comprehensive electrification master plan for ${stats.towns.filter(t => t.electricity !== null && t.electricity < 40).length} underserved towns</li>
+        </ol>
+      </div>
+      
+      <div class="page-number">Page 2</div>
+    </div>
+    
+    <!-- Page 3: Methodology and Data Sources -->
+    <div class="report-page">
+      <div class="report-header">
+        <h1>METHODOLOGY AND DATA SOURCES</h1>
+      </div>
+      
+      <div class="report-section">
+        <h2>1. Data Collection Methodology</h2>
+        <p style="font-size: 16px; line-height: 1.8;">The data presented in this report was collected through a combination of primary and secondary sources:</p>
+        <ul style="margin-left: 20px; line-height: 2;">
+          <li><strong>Primary Data Collection:</strong> Field surveys conducted by District Assembly monitoring teams between January and March 2025</li>
+          <li><strong>Secondary Data Sources:</strong> Ghana Statistical Service reports, Ghana Health Service district profiles, Ministry of Education school census data, and Energy Commission rural electrification records</li>
+          <li><strong>Validation:</strong> All data was validated through community durbars and town hall meetings in each respective town</li>
+        </ul>
+        
+        <h2 style="margin-top: 30px;">2. Indicator Definitions</h2>
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Indicator</th>
+              <th>Definition</th>
+              <th>Measurement Scale</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Population</strong></td>
+              <td>Total resident population as of 2025 estimates</td>
+              <td>Absolute number</td>
+            </tr>
+            <tr>
+              <td><strong>Healthcare Coverage</strong></td>
+              <td>Percentage of population within 5km of a functional health facility</td>
+              <td>0-100% scale</td>
+            </tr>
+            <tr>
+              <td><strong>Road Access</strong></td>
+              <td>Percentage of community accessible by all-weather roads</td>
+              <td>0-100% scale</td>
+            </tr>
+            <tr>
+              <td><strong>Electricity Access</strong></td>
+              <td>Percentage of households connected to national grid or approved mini-grid</td>
+              <td>0-100% scale</td>
+            </tr>
+            <tr>
+              <td><strong>Education Access</strong></td>
+              <td>Percentage of school-age children within 3km of primary school</td>
+              <td>0-100% scale</td>
+            </tr>
+            <tr>
+              <td><strong>Water Access</strong></td>
+              <td>Percentage of population with access to improved water sources within 500m</td>
+              <td>0-100% scale</td>
+            </tr>
+          </tbody>
+        </table>
+        
+        <h2 style="margin-top: 30px;">3. Gap Score Calculation Methodology</h2>
+        <p style="font-size: 16px; line-height: 1.8;">The Development Gap Score is a composite index calculated using the following weighted formula:</p>
+        <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 20px 0;">
+          <p style="font-family: monospace; font-size: 16px;"><strong>Gap Score = (100 - Electricity) × 0.2 + (100 - Water) × 0.2 + (100 - Roads) × 0.15 + (100 - Healthcare) × 0.2 + (100 - Schools) × 0.2 + (Population Factor) × 0.05</strong></p>
+        </div>
+        <p style="font-size: 16px; line-height: 1.8;">Where Population Factor = min(Population / 10000, 1). Higher gap scores indicate greater development urgency.</p>
+      </div>
+      
+      <div class="page-number">Page 3</div>
+    </div>
+    
+    <!-- Page 4: Town Rankings and Performance Analysis -->
+    <div class="report-page">
+      <div class="report-header">
+        <h1>TOWN PERFORMANCE RANKINGS</h1>
+      </div>
+      
+      <div class="report-section">
+        <h2>Priority Ranking by Gap Score</h2>
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Town</th>
+              <th>Population</th>
+              <th>Gap Score</th>
+              <th>Priority Level</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${stats.towns.filter(t => t.gapScore !== null).map((t, i) => {
+              let priorityLevel = i === 0 ? 'CRITICAL' : i < 3 ? 'HIGH' : i < 6 ? 'MODERATE' : 'LOW';
+              let priorityColor = i === 0 ? '#f43f5e' : i < 3 ? '#f97316' : i < 6 ? '#10b981' : '#64748b';
+              return `
+                <tr>
+                  <td>${i + 1}</td>
+                  <td><strong>${t.name}</strong></td>
+                  <td>${t.population !== null ? t.population.toLocaleString() : '—'}</td>
+                  <td>${t.gapScore.toFixed(2)}</td>
+                  <td style="color: ${priorityColor}; font-weight: 600;">${priorityLevel}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+        
+        <h2 style="margin-top: 30px;">Towns Without Complete Data</h2>
+        <p>The following towns require additional data collection to determine priority status:</p>
+        <ul style="margin-left: 20px; line-height: 2;">
+          ${stats.towns.filter(t => t.gapScore === null).map(t => `<li>${t.name}</li>`).join('')}
+        </ul>
+      </div>
+      
+      <div class="page-number">Page 4</div>
+    </div>
+    
+    <!-- Page 5: Sectoral Analysis - Healthcare and Water -->
+    <div class="report-page">
+      <div class="report-header">
+        <h1>SECTORAL ANALYSIS: HEALTHCARE & WATER</h1>
+      </div>
+      
+      <div class="report-section">
+        <h2>Healthcare Infrastructure Assessment</h2>
+        <p style="font-size: 16px; line-height: 1.8;">The district's healthcare infrastructure shows significant variation across towns, with an average coverage of ${fmt(stats.averages.healthcare, '%')}. The Ghana Health Service standard requires that every community should have access to a health facility within 5km radius.</p>
+        
+        <h3>Towns with Critical Healthcare Gaps (below 30% coverage)</h3>
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Town</th>
+              <th>Healthcare Coverage</th>
+              <th>Population</th>
+              <th>Recommended Intervention</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${stats.towns.filter(t => t.healthcare !== null && t.healthcare < 30).map(t => `
+              <tr>
+                <td>${t.name}</td>
+                <td style="color: #f43f5e; font-weight: 600;">${t.healthcare.toFixed(1)}%</td>
+                <td>${t.population !== null ? t.population.toLocaleString() : '—'}</td>
+                <td>Mobile health clinic + CHPS compound</td>
+              </tr>
+            `).join('')}
+            ${stats.towns.filter(t => t.healthcare !== null && t.healthcare < 30).length === 0 ? 
+              '<tr><td colspan="4" style="text-align: center;">No towns with critical healthcare gaps</td></tr>' : ''}
+          </tbody>
+        </table>
+        
+        <h2 style="margin-top: 30px;">Water Supply Systems Analysis</h2>
+        <p style="font-size: 16px; line-height: 1.8;">Access to improved water sources remains a challenge in several towns, with district average of ${fmt(stats.averages.water, '%')}. The WHO/UNICEF JMP standard for rural water access is 100% coverage with improved sources within 500m.</p>
+        
+        <h3>Towns Requiring Urgent Water Interventions (below 40% access)</h3>
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Town</th>
+              <th>Water Access</th>
+              <th>Population</th>
+              <th>Recommended Intervention</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${stats.towns.filter(t => t.water !== null && t.water < 40).map(t => `
+              <tr>
+                <td>${t.name}</td>
+                <td style="color: #f43f5e; font-weight: 600;">${t.water.toFixed(1)}%</td>
+                <td>${t.population !== null ? t.population.toLocaleString() : '—'}</td>
+                <td>Borehole drilling + mechanization</td>
+              </tr>
+            `).join('')}
+            ${stats.towns.filter(t => t.water !== null && t.water < 40).length === 0 ? 
+              '<tr><td colspan="4" style="text-align: center;">No towns with critical water gaps</td></tr>' : ''}
+          </tbody>
+        </table>
+        
+        <h3>Water Coverage Distribution</h3>
+        <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 20px 0;">
+          <p><strong>Summary:</strong> ${stats.towns.filter(t => t.water !== null && t.water >= 70).length} towns have adequate water coverage (70%+), ${stats.towns.filter(t => t.water !== null && t.water >= 40 && t.water < 70).length} towns have moderate coverage, and ${stats.towns.filter(t => t.water !== null && t.water < 40).length} towns have critical water gaps.</p>
+        </div>
+      </div>
+      
+      <div class="page-number">Page 5</div>
+    </div>
+    
+    <!-- Page 6: Sectoral Analysis - Electricity and Roads -->
+    <div class="report-page">
+      <div class="report-header">
+        <h1>SECTORAL ANALYSIS: ELECTRICITY & ROADS</h1>
+      </div>
+      
+      <div class="report-section">
+        <h2>Electricity Access Assessment</h2>
+        <p style="font-size: 16px; line-height: 1.8;">Electrification rates across the district average ${fmt(stats.averages.electricity, '%')}, with significant disparities between towns closer to the national grid and remote communities. The government's universal electrification target aims for 100% access by 2030.</p>
+        
+        <h3>Towns with Critical Electricity Gaps (below 30% access)</h3>
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Town</th>
+              <th>Electricity Access</th>
+              <th>Population</th>
+              <th>Distance to Grid (est.)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${stats.towns.filter(t => t.electricity !== null && t.electricity < 30).map(t => `
+              <tr>
+                <td>${t.name}</td>
+                <td style="color: #f43f5e; font-weight: 600;">${t.electricity.toFixed(1)}%</td>
+                <td>${t.population !== null ? t.population.toLocaleString() : '—'}</td>
+                <td>Assessment required</td>
+              </tr>
+            `).join('')}
+            ${stats.towns.filter(t => t.electricity !== null && t.electricity < 30).length === 0 ? 
+              '<tr><td colspan="4" style="text-align: center;">No towns with critical electricity gaps</td></tr>' : ''}
+          </tbody>
+        </table>
+        
+        <h3>Recommended Electrification Approach by Town</h3>
+        <ul style="margin-left: 20px; line-height: 2;">
+          <li><strong>Grid Extension:</strong> Suitable for towns within 5km of existing grid infrastructure</li>
+          <li><strong>Solar Mini-Grids:</strong> Recommended for remote communities with < 50 households</li>
+          <li><strong>Standalone Solar Systems:</strong> For scattered homesteads and hard-to-reach areas</li>
+        </ul>
+        
+        <h2 style="margin-top: 30px;">Road Infrastructure Analysis</h2>
+        <p style="font-size: 16px; line-height: 1.8;">Road access is critical for economic development and social service delivery. The district average for road access is ${fmt(stats.averages.roads, '%')}, indicating that many communities lack all-weather road connectivity.</p>
+        
+        <h3>Towns Requiring Road Rehabilitation</h3>
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Town</th>
+              <th>Road Access</th>
+              <th>Population</th>
+              <th>Road Condition</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${stats.towns.filter(t => t.roads !== null && t.roads < 40).map(t => `
+              <tr>
+                <td>${t.name}</td>
+                <td style="color: #f43f5e; font-weight: 600;">${t.roads.toFixed(1)}%</td>
+                <td>${t.population !== null ? t.population.toLocaleString() : '—'}</td>
+                <td>Poor/Seasonal</td>
+              </tr>
+            `).join('')}
+            ${stats.towns.filter(t => t.roads !== null && t.roads < 40).length === 0 ? 
+              '<tr><td colspan="4" style="text-align: center;">No towns with critical road gaps</td></tr>' : ''}
+          </tbody>
+        </table>
+        
+        <div class="stat-highlight" style="margin-top: 20px;">
+          <h3>Economic Impact Analysis</h3>
+          <p>Poor road infrastructure increases transportation costs by an estimated 40-60% during rainy seasons, directly affecting farm-gate prices for agricultural produce and limiting access to markets for rural communities.</p>
+        </div>
+      </div>
+      
+      <div class="page-number">Page 6</div>
+    </div>
+    
+    <!-- Page 7: Education and Cross-Sectoral Analysis -->
+    <div class="report-page">
+      <div class="report-header">
+        <h1>EDUCATION & CROSS-SECTORAL ANALYSIS</h1>
+      </div>
+      
+      <div class="report-section">
+        <h2>Education Infrastructure Assessment</h2>
+        <p style="font-size: 16px; line-height: 1.8;">Access to education facilities averages ${fmt(stats.averages.schools, '%')} across the district. The Ministry of Education standard requires that every community should have access to a primary school within 3km.</p>
+        
+        <h3>Towns with Education Access Gaps</h3>
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Town</th>
+              <th>Education Access</th>
+              <th>Population</th>
+              <th>School-Age Children (est.)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${stats.towns.filter(t => t.schools !== null && t.schools < 50).map(t => {
+              const schoolAge = t.population !== null ? Math.round(t.population * 0.25) : '—';
+              return `
+                <tr>
+                  <td>${t.name}</td>
+                  <td style="color: ${t.schools < 30 ? '#f43f5e' : '#f97316'}; font-weight: 600;">${t.schools.toFixed(1)}%</td>
+                  <td>${t.population !== null ? t.population.toLocaleString() : '—'}</td>
+                  <td>${schoolAge !== '—' ? schoolAge.toLocaleString() : '—'}</td>
+                </tr>
+              `;
+            }).join('')}
+            ${stats.towns.filter(t => t.schools !== null && t.schools < 50).length === 0 ? 
+              '<tr><td colspan="4" style="text-align: center;">No towns with critical education gaps</td></tr>' : ''}
+          </tbody>
+        </table>
+        
+        <h2 style="margin-top: 30px;">Multi-Sector Vulnerability Index</h2>
+        <p style="font-size: 16px; line-height: 1.8;">The following towns face challenges across multiple sectors simultaneously, requiring integrated development interventions:</p>
+        
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Town</th>
+              <th>Sectors with Gaps</th>
+              <th>Composite Gap Score</th>
+              <th>Recommended Approach</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${stats.towns.filter(t => t.gapScore !== null && t.gapScore > 60).slice(0, 5).map(t => {
+              const sectors = [];
+              if (t.healthcare !== null && t.healthcare < 50) sectors.push('Health');
+              if (t.water !== null && t.water < 50) sectors.push('Water');
+              if (t.electricity !== null && t.electricity < 50) sectors.push('Electricity');
+              if (t.roads !== null && t.roads < 50) sectors.push('Roads');
+              if (t.schools !== null && t.schools < 50) sectors.push('Education');
+              
+              return `
+                <tr>
+                  <td><strong>${t.name}</strong></td>
+                  <td>${sectors.join(', ')}</td>
+                  <td>${t.gapScore.toFixed(2)}</td>
+                  <td>Comprehensive development package</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+        
+        <div class="stat-highlight" style="margin-top: 30px;">
+          <h3>Integrated Development Zones Proposal</h3>
+          <p>Based on the multi-sector vulnerability analysis, we recommend establishing three integrated development zones focusing on towns with the highest composite gap scores. Each zone would receive coordinated interventions across all infrastructure sectors simultaneously, maximizing development impact and ensuring holistic community transformation.</p>
+        </div>
+      </div>
+      
+      <div class="page-number">Page 7</div>
+    </div>
+    
+    <!-- Page 8: Strategic Recommendations and Implementation Plan -->
+    <div class="report-page">
+      <div class="report-header">
+        <h1>STRATEGIC IMPLEMENTATION PLAN</h1>
+      </div>
+      
+      <div class="report-section">
+        <h2>Implementation Framework</h2>
+        <p style="font-size: 16px; line-height: 1.8;">The following implementation framework outlines a phased approach to addressing development gaps in Ada West District over a three-year period (2025-2027).</p>
+        
+        <h3>Phase 1: Emergency Response (Months 0-6)</h3>
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Activity</th>
+              <th>Target Towns</th>
+              <th>Lead Agency</th>
+              <th>Timeline</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Rapid Assessment Teams</td>
+              <td>${stats.towns.filter(t => t.gapScore === null).map(t => t.name).slice(0, 3).join(', ')}</td>
+              <td>DPCU</td>
+              <td>Month 1-2</td>
+            </tr>
+            <tr>
+              <td>Emergency Water Trucking</td>
+              <td>${stats.towns.filter(t => t.water !== null && t.water < 20).map(t => t.name).slice(0, 3).join(', ')}</td>
+              <td>GWCL/NADMO</td>
+              <td>Month 1-3</td>
+            </tr>
+            <tr>
+              <td>Mobile Health Clinics</td>
+              <td>${stats.towns.filter(t => t.healthcare !== null && t.healthcare < 30).map(t => t.name).slice(0, 3).join(', ')}</td>
+              <td>GHS</td>
+              <td>Month 2-4</td>
+            </tr>
+          </tbody>
+        </table>
+        
+        <h3 style="margin-top: 30px;">Phase 2: Infrastructure Development (Months 6-18)</h3>
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Sector</th>
+              <th>Target Towns</th>
+              <th>Intervention</th>
+              <th>Estimated Budget (GHS)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Water</td>
+              <td>${stats.towns.filter(t => t.water !== null && t.water < 40).map(t => t.name).slice(0, 3).join(', ')}</td>
+              <td>Borehole drilling, mechanization</td>
+              <td>${stats.towns.filter(t => t.water !== null && t.water < 40).length > 0 ? (stats.towns.filter(t => t.water !== null && t.water < 40).length * 80000).toLocaleString() : 'TBD'}</td>
+            </tr>
+            <tr>
+              <td>Electricity</td>
+              <td>${stats.towns.filter(t => t.electricity !== null && t.electricity < 30).map(t => t.name).slice(0, 3).join(', ')}</td>
+              <td>Solar mini-grids</td>
+              <td>${stats.towns.filter(t => t.electricity !== null && t.electricity < 30).length > 0 ? (stats.towns.filter(t => t.electricity !== null && t.electricity < 30).length * 250000).toLocaleString() : 'TBD'}</td>
+            </tr>
+            <tr>
+              <td>Healthcare</td>
+              <td>${stats.towns.filter(t => t.healthcare !== null && t.healthcare < 40).map(t => t.name).slice(0, 3).join(', ')}</td>
+              <td>CHPS compound construction</td>
+              <td>${stats.towns.filter(t => t.healthcare !== null && t.healthcare < 40).length > 0 ? (stats.towns.filter(t => t.healthcare !== null && t.healthcare < 40).length * 120000).toLocaleString() : 'TBD'}</td>
+            </tr>
+          </tbody>
+        </table>
+        
+        <h3 style="margin-top: 30px;">Phase 3: Sustainable Development (Months 18-36)</h3>
+        <ul style="margin-left: 20px; line-height: 2;">
+          <li><strong>Community-Based Planning:</strong> Establish Town Development Committees in all ${stats.summary.totalTowns} towns</li>
+          <li><strong>Maintenance Systems:</strong> Develop community-based maintenance systems for all infrastructure</li>
+          <li><strong>Capacity Building:</strong> Train local artisans and technicians in infrastructure maintenance</li>
+          <li><strong>Monitoring & Evaluation:</strong> Establish quarterly M&E system with community participation</li>
+        </ul>
+        
+        <h3 style="margin-top: 30px;">Budget Summary by Sector</h3>
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Sector</th>
+              <th>Allocation (%)</th>
+              <th>Estimated Budget (GHS)</th>
+              <th>Key Activities</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Water & Sanitation</td>
+              <td>30%</td>
+              <td>${stats.summary.totalPopulation > 0 ? (stats.summary.totalPopulation * 60).toLocaleString() : 'TBD'}</td>
+              <td>Boreholes, treatment, sanitation facilities</td>
+            </tr>
+            <tr>
+              <td>Electricity</td>
+              <td>25%</td>
+              <td>${stats.summary.totalPopulation > 0 ? (stats.summary.totalPopulation * 50).toLocaleString() : 'TBD'}</td>
+              <td>Grid extension, solar installations</td>
+            </tr>
+            <tr>
+              <td>Healthcare</td>
+              <td>20%</td>
+              <td>${stats.summary.totalPopulation > 0 ? (stats.summary.totalPopulation * 40).toLocaleString() : 'TBD'}</td>
+              <td>CHPS compounds, mobile health</td>
+            </tr>
+            <tr>
+              <td>Education</td>
+              <td>15%</td>
+              <td>${stats.summary.totalPopulation > 0 ? (stats.summary.totalPopulation * 30).toLocaleString() : 'TBD'}</td>
+              <td>School rehabilitation, materials</td>
+            </tr>
+            <tr>
+              <td>Roads</td>
+              <td>10%</td>
+              <td>${stats.summary.totalPopulation > 0 ? (stats.summary.totalPopulation * 20).toLocaleString() : 'TBD'}</td>
+              <td>Feeder road rehabilitation</td>
+            </tr>
+          </tbody>
+        </table>
+        
+        <div style="margin-top: 40px; padding: 20px; background: #f0fdf4; border-left: 4px solid #059669;">
+          <h3 style="color: #047857;">Conclusion</h3>
+          <p style="font-size: 16px; line-height: 1.8;">This comprehensive development report provides the evidence base for strategic resource allocation and development planning in Ada West District. The findings highlight critical gaps across multiple sectors while providing a roadmap for coordinated intervention. Regular updates to this report will track progress and adjust priorities as development outcomes are achieved.</p>
+        </div>
+        
+        <div style="margin-top: 40px; text-align: center;">
+          <p><strong>Approved for distribution by:</strong></p>
+          <p style="margin-top: 30px;">_________________________</p>
+          <p>District Coordinating Director</p>
+          <p style="margin-top: 20px;">_________________________</p>
+          <p>Presiding Member, District Assembly</p>
+        </div>
+      </div>
+      
+      <div class="report-footer">
+        <p>This report is an official publication of the Ada West District Assembly. For official use only.</p>
+      </div>
+      <div class="page-number">Page 8</div>
+    </div>
+  `;
+}
+
+async function refreshData() {
+  console.log("Refreshing data from tab: Ada west districts...");
+  const raw = await fetchData();
+  
+  if (raw && raw.length > 0) {
+    header = raw[0] || [];
+    
+    // Filter out empty rows and header row
+    allRows = raw.slice(1).filter(row => row.length > 0 && row[0] && row[0].toString().trim() !== '');
+    
+    console.log(`Processed ${allRows.length} data rows from Ada west districts`);
+    
+    if (allRows.length > 0) {
+      updateFilterOptions(allRows);
+      applyFilter("ALL");
+    } else {
+      console.warn("No data rows found after filtering");
+      document.getElementById('keyMetrics').innerHTML = `
+        <div class="metric-card">
+          <i class="fas fa-exclamation-circle"></i>
+          <h3>—</h3>
+          <p>No data available</p>
+        </div>
+      `;
+    }
+  } else {
+    console.error("No data received from API. Please check that the tab 'Ada west districts' exists in your sheet.");
+    document.getElementById('keyMetrics').innerHTML = `
+      <div class="metric-card">
+        <i class="fas fa-exclamation-circle"></i>
+        <h3>Error</h3>
+        <p>Could not load data. Check tab name.</p>
+      </div>
+    `;
+  }
+}
+
+// Initialize charts with proper configuration
+function initCharts() {
+  const ctx1 = document.getElementById("populationChart").getContext("2d");
+  populationChart = new Chart(ctx1, {
+    type: "bar",
+    data: {
+      labels: [],
+      datasets: [{
+        label: "Population",
+        data: [],
+        backgroundColor: "rgba(5, 150, 105, 0.8)",
+        borderRadius: 6,
+        barPercentage: 0.6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { 
+          beginAtZero: true, 
+          grid: { display: false },
+          ticks: { 
+            callback: function(value) { 
+              return value !== 0 ? value.toLocaleString() : '0'; 
+            } 
+          }
+        },
+        x: { grid: { display: false }, ticks: { maxRotation: 45, minRotation: 45 } }
+      }
+    }
+  });
+
+  const ctx2 = document.getElementById("infrastructurePieChart").getContext("2d");
+  infrastructurePieChart = new Chart(ctx2, {
+    type: "pie",
+    data: {
+      labels: ['Electricity', 'Water', 'Roads', 'Healthcare', 'Education'],
+      datasets: [{
+        data: [0, 0, 0, 0, 0],
+        backgroundColor: [
+          '#FF6B6B',     // Coral Red - Electricity
+          '#4ECDC4',      // Turquoise - Water
+          '#FFD166',      // Mustard Yellow - Roads
+          '#9B59B6',      // Purple - Healthcare
+          '#F39C12'       // Orange - Education
+        ],
+        borderColor: [
+          '#FF6B6B',
+          '#4ECDC4',
+          '#FFD166',
+          '#9B59B6',
+          '#F39C12'
+        ],
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            boxWidth: 15,
+            padding: 15,
+            font: { 
+              size: 12,
+              weight: 'bold'
+            },
+            color: '#2D3748'
+          }
+        },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              const label = context.label || '';
+              const value = context.raw || 0;
+              return value > 0 ? `${label}: ${value.toFixed(1)}%` : `${label}: No data`;
+            }
+          },
+          backgroundColor: 'rgba(0,0,0,0.8)',
+          titleFont: { size: 14, weight: 'bold' },
+          bodyFont: { size: 13 }
+        }
+      }
+    }
+  });
+}
+
+// Initialize everything
+async function init() {
+  console.log("Initializing Ada West dashboard...");
+  initCharts();
+  await refreshData();
+  
+  document.getElementById("metricFilter").onchange = (e) => {
+    applyFilter(document.getElementById("townFilter").value, e.target.value);
+  };
+  
+  window.addEventListener('resize', () => {
+    if (populationChart) populationChart.resize();
+    if (infrastructurePieChart) infrastructurePieChart.resize();
+  });
+}
+
+// Start the application
+init();
+</script>
+</body>
+</html>

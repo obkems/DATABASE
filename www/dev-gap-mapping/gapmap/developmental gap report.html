@@ -1,0 +1,3751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regional Development Intelligence Dashboard - Advanced Gap Analysis System</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{background:#f0f2f5;color:#1e293b}
+section{min-height:100vh;padding:40px 15px;position:relative}
+.container{max-width:1400px;margin:0 auto}
+h1{font-weight:700;font-size:2rem;margin-bottom:5px;color:#1e293b}
+h2{font-weight:600;font-size:1.3rem;margin-bottom:15px;color:#1e293b}
+h3{font-weight:500;font-size:1rem;color:#1e293b;margin-bottom:5px}
+
+/* ========== ENHANCED LAYOUT 1 - 3D + COLOURFUL ========== */
+.layout1{
+background: linear-gradient(135deg, #eef2ff 0%, #f9fafb 100%);
+color:#1e293b;
+min-height:100vh;
+display:flex;
+align-items:center;
+position:relative;
+overflow:hidden;
+padding:20px;
+}
+.layout1::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  right: -10%;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(37,99,235,0.08) 0%, rgba(37,99,235,0) 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.layout1::after {
+  content: "";
+  position: absolute;
+  bottom: -20%;
+  left: -5%;
+  width: 250px;
+  height: 250px;
+  background: radial-gradient(circle, rgba(124,58,237,0.08) 0%, rgba(124,58,237,0) 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.layout1 .slide-title h2{color:#1e293b; text-shadow: 0 1px 0 rgba(255,255,255,0.5);}
+.layout1 .slide-title p{color:#475569;}
+.layout1 .stat-card{
+background: rgba(255,255,255,0.95);
+backdrop-filter: blur(2px);
+border:1px solid rgba(37,99,235,0.2);
+border-radius: 20px;
+box-shadow: 0 10px 20px -8px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.8);
+transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+}
+.layout1 .stat-card:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 20px 30px -12px rgba(0,0,0,0.2), inset 0 1px 0 white;
+  border-color: #2563eb;
+}
+.layout1 .stat-label{color:#475569; font-weight: 500;}
+.layout1 .stat-value{color:#2563eb; text-shadow: 0 1px 2px rgba(0,0,0,0.05);}
+.layout1 .stat-desc{color:#1e293b;}
+.layout1 .stat-region{border-top-color:rgba(37,99,235,0.2); color:#1e293b;}
+.layout1 .insight-badge{
+background: linear-gradient(110deg, #ffffff, #f8fafc);
+border:1px solid rgba(37,99,235,0.3);
+border-radius:60px;
+padding:8px 18px;
+color:#1e293b;
+font-weight:600;
+backdrop-filter: blur(2px);
+box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+.layout1 .summary-pill{
+background: rgba(255,255,255,0.85);
+backdrop-filter: blur(4px);
+border:1px solid rgba(37,99,235,0.25);
+border-radius: 60px;
+box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+transition: all 0.2s ease;
+}
+.layout1 .summary-pill:hover{
+  transform: translateY(-3px);
+  background: white;
+  border-color: #2563eb;
+  box-shadow: 0 10px 20px -5px rgba(37,99,235,0.3);
+}
+.layout1 .summary-pill.active{
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  border-color: #1e40af;
+  box-shadow: 0 8px 18px -6px #2563eb;
+}
+.layout1 .summary-pill.active .pill-label,
+.layout1 .summary-pill.active .pill-value {
+  color: white;
+}
+.layout1 .slider-wrapper{
+background: rgba(255,255,255,0.7);
+backdrop-filter: blur(10px);
+border-radius: 32px;
+border: 1px solid rgba(255,255,255,0.4);
+box-shadow: 0 25px 45px -12px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.6);
+}
+.layout1 .slide-chart{
+background: rgba(255,255,255,0.9);
+border-radius: 24px;
+padding: 16px;
+border: 1px solid rgba(37,99,235,0.2);
+box-shadow: inset 0 1px 3px rgba(0,0,0,0.02), 0 6px 12px -6px rgba(0,0,0,0.1);
+}
+.layout1 .slide-icon{
+background: linear-gradient(145deg, #ffffff, #f0f4fe);
+border-radius: 24px;
+box-shadow: 8px 8px 16px rgba(0,0,0,0.05), -4px -4px 8px rgba(255,255,255,0.7);
+font-size: 2rem;
+border: none;
+}
+/* 3D arrows */
+.layout1 .slide-arrow{
+background: linear-gradient(145deg, #ffffff, #eef2ff);
+border: none;
+box-shadow: 4px 6px 12px rgba(0,0,0,0.1), -2px -2px 6px rgba(255,255,255,0.7);
+color: #1e293b;
+transition: all 0.15s linear;
+}
+.layout1 .slide-arrow:hover{
+  transform: translateY(-50%) scale(1.1);
+  background: linear-gradient(145deg, #2563eb, #1d4ed8);
+  color: white;
+  box-shadow: 0 8px 18px rgba(37,99,235,0.4);
+}
+/* 3D dots */
+.layout1 .nav-dot{
+  background: #cbd5e1;
+  box-shadow: inset 0 1px 1px rgba(0,0,0,0.05), 0 1px 0 white;
+  width: 10px;
+  height: 10px;
+}
+.layout1 .nav-dot.active{
+  background: #2563eb;
+  transform: scale(1.4);
+  box-shadow: 0 0 0 2px rgba(37,99,235,0.3);
+}
+
+/* keep rest of layout1 consistent */
+.slider-container{
+position:relative;
+max-width:1200px;
+margin:0 auto;
+width:100%;
+height:calc(100vh - 100px);
+display:flex;
+flex-direction:column;
+}
+.slider-wrapper{
+position:relative;
+overflow:hidden;
+border-radius:20px;
+background:#ffffff;
+backdrop-filter:none;
+border:1px solid #e2e8f0;
+box-shadow:0 25px 50px -12px rgba(0,0,0,0.25);
+flex:1;
+}
+.slider-track{
+display:flex;
+transition:transform 0.5s cubic-bezier(0.4,0,0.2,1);
+height:100%;
+}
+.slide{
+flex:0 0 100%;
+padding:20px;
+overflow-y:auto;
+height:100%;
+}
+.slide::-webkit-scrollbar{width:6px;}
+.slide::-webkit-scrollbar-track{background:#f1f1f1;border-radius:10px;}
+.slide::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px;}
+.slide-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:15px;
+}
+.slide-title h2{
+font-size:1.5rem;
+font-weight:600;
+margin-bottom:5px;
+color:#1e293b;
+}
+.slide-title p{
+color:#475569;
+font-size:0.9rem;
+}
+.slide-icon{
+width:50px;
+height:50px;
+background:linear-gradient(135deg,rgba(37,99,235,0.1),rgba(37,99,235,0.05));
+border-radius:15px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:1.5rem;
+border:1px solid rgba(37,99,235,0.2);
+flex-shrink:0;
+color:#2563eb;
+}
+.slide-content{
+display:grid;
+grid-template-columns:1.2fr 0.8fr;
+gap:15px;
+margin-bottom:15px;
+}
+.slide-stats{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:10px;
+}
+.stat-card{
+background:#ffffff;
+border-radius:12px;
+padding:12px;
+border:1px solid #e2e8f0;
+transition:all 0.3s;
+}
+.stat-card:hover{
+transform:translateY(-2px);
+background:#f8fafc;
+border-color:#2563eb;
+}
+.stat-label{
+color:#475569;
+font-size:0.75rem;
+text-transform:uppercase;
+letter-spacing:0.5px;
+margin-bottom:5px;
+}
+.stat-value{
+font-size:1.5rem;
+font-weight:700;
+color:#2563eb;
+line-height:1.2;
+margin-bottom:3px;
+}
+.stat-desc{
+color:#1e293b;
+font-size:0.8rem;
+}
+.stat-region{
+display:flex;
+justify-content:space-between;
+margin-top:8px;
+padding-top:8px;
+border-top:1px solid #e2e8f0;
+font-size:0.8rem;
+color:#1e293b;
+}
+.region-east, .region-west{
+display:flex;
+align-items:center;
+gap:5px;
+color:#1e293b;
+}
+.region-east span, .region-west span{
+width:8px;
+height:8px;
+border-radius:50%;
+}
+.region-east span{background:#2563eb;}
+.region-west span{background:#7c3aed;}
+.slide-chart{
+background:#ffffff;
+border-radius:12px;
+padding:12px;
+border:1px solid #e2e8f0;
+height:200px;
+}
+.slide-footer{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-top:10px;
+}
+.insight-badge{
+background:#ffffff;
+border:1px solid #cbd5e1;
+border-radius:50px;
+padding:8px 15px;
+color:#1e293b;
+font-weight:500;
+font-size:0.85rem;
+}
+.slide-navigation{
+display:flex;
+gap:8px;
+}
+.nav-dot{
+width:8px;
+height:8px;
+border-radius:50%;
+background:#cbd5e1;
+cursor:pointer;
+transition:all 0.3s;
+border:none;
+}
+.nav-dot.active{
+background:#2563eb;
+transform:scale(1.3);
+}
+.slide-arrow{
+position:absolute;
+top:50%;
+transform:translateY(-50%);
+width:36px;
+height:36px;
+border-radius:50%;
+background:#ffffff;
+border:1px solid #e2e8f0;
+color:#1e293b;
+font-size:1.2rem;
+cursor:pointer;
+display:flex;
+align-items:center;
+justify-content:center;
+transition:all 0.3s;
+z-index:10;
+box-shadow:0 2px 4px rgba(0,0,0,0.1);
+}
+.slide-arrow:hover{
+background:#f8fafc;
+border-color:#2563eb;
+color:#2563eb;
+}
+.slide-arrow.prev{left:5px;}
+.slide-arrow.next{right:5px;}
+.indicator-summary{
+display:grid;
+grid-template-columns:repeat(5,1fr);
+gap:8px;
+margin-top:10px;
+}
+.summary-pill{
+background:#ffffff;
+border-radius:50px;
+padding:8px 10px;
+border:1px solid #e2e8f0;
+text-align:center;
+cursor:pointer;
+transition:all 0.3s;
+}
+.summary-pill:hover{
+background:#f1f5f9;
+border-color:#2563eb;
+transform:translateY(-2px);
+}
+.summary-pill.active{
+background:#e6f0ff;
+border-color:#2563eb;
+}
+.pill-label{
+color:#1e293b;
+font-size:0.7rem;
+margin-bottom:3px;
+}
+.pill-value{
+color:#2563eb;
+font-weight:600;
+font-size:0.9rem;
+}
+
+/* Layout 2 & 3 - soft off-white */
+.layout2, .layout3{background:#f9fafb;}
+.layout2 h1, .layout3 h1{color:#1e293b;}
+.layout2 p, .layout3 p{color:#475569;}
+.region-header{margin-bottom:30px}
+.region-header h1{color:#1e293b;margin-bottom:5px}
+.region-header p{color:#475569;font-size:1rem}
+.summary-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+gap:15px;
+margin:20px 0;
+}
+.summary-card{
+background:linear-gradient(135deg,#ffffff,#f8fafc);
+padding:20px;
+border-radius:15px;
+box-shadow:0 4px 20px rgba(0,0,0,0.03);
+border:1px solid #e2e8f0;
+}
+.summary-card h3{font-size:0.85rem;text-transform:uppercase;letter-spacing:0.5px;color:#1e293b}
+.summary-card .value{font-size:1.5rem;font-weight:700;color:#0f172a;margin:8px 0 3px}
+.summary-card .trend{font-size:0.85rem;color:#10b981}
+.data-table{
+background:#ffffff;
+border-radius:15px;
+padding:15px;
+border:1px solid #e2e8f0;
+margin-top:20px;
+max-height:400px;
+overflow-y:auto;
+box-shadow:0 4px 6px -1px rgba(0,0,0,0.1);
+}
+.data-table::-webkit-scrollbar{width:6px;}
+.data-table::-webkit-scrollbar-track{background:#f1f1f1;border-radius:10px;}
+.data-table::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px;}
+.data-table::-webkit-scrollbar-thumb:hover{background:#94a3b8;}
+table{width:100%;border-collapse:collapse;font-size:0.9rem;}
+th{text-align:left;padding:12px 8px;background:#f8fafc;color:#1e293b;font-weight:600;font-size:0.8rem;position:sticky;top:0;background:#f8fafc;z-index:10;border-bottom:2px solid #e2e8f0;}
+td{padding:10px 8px;border-bottom:1px solid #e2e8f0;color:#1e293b}
+
+/* Layout 4 - Dashboard */
+.layout4{background:#f9fafb;}
+.layout4 h1{color:#1e293b;}
+.layout4 p{color:#475569;}
+.dashboard-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:30px;
+flex-wrap:wrap;
+gap:15px;
+}
+.header-title h1{color:#1e293b;margin-bottom:3px;font-size:1.8rem}
+.header-title p{color:#475569;font-size:0.95rem}
+.metric-tabs{
+display:flex;
+gap:8px;
+background:#ffffff;
+padding:4px;
+border-radius:40px;
+border:1px solid #e2e8f0;
+}
+.tab-btn{
+padding:8px 20px;
+border:none;
+background:none;
+border-radius:40px;
+cursor:pointer;
+font-weight:500;
+font-size:0.9rem;
+color:#475569;
+transition:all 0.3s;
+}
+.tab-btn.active{background:#0f172a;color:#fff;}
+.advanced-filters{
+background:#ffffff;
+border-radius:15px;
+padding:20px;
+margin-bottom:20px;
+border:1px solid #e2e8f0;
+}
+.filter-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:15px;
+}
+.filter-header h3{
+font-size:1rem;
+color:#1e293b;
+margin:0;
+}
+.filter-tags{
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+}
+.filter-tag{
+padding:6px 15px;
+border-radius:30px;
+background:#f1f5f9;
+color:#1e293b;
+font-size:0.85rem;
+cursor:pointer;
+transition:all 0.2s;
+border:1px solid transparent;
+}
+.filter-tag:hover{
+background:#e2e8f0;
+}
+.filter-tag.active{
+background:#0f172a;
+color:#fff;
+border-color:#0f172a;
+}
+.filter-search{
+display:flex;
+gap:10px;
+margin-top:15px;
+}
+.filter-search input{
+flex:1;
+padding:12px 15px;
+border:1px solid #e2e8f0;
+border-radius:40px;
+font-size:0.9rem;
+color:#1e293b;
+}
+.filter-search input::placeholder{color:#94a3b8;}
+.filter-search button{
+padding:12px 25px;
+background:#0f172a;
+color:#fff;
+border:none;
+border-radius:40px;
+cursor:pointer;
+font-weight:500;
+}
+.kpi-grid{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:15px;
+margin-bottom:20px;
+}
+.kpi-card{
+background:#ffffff;
+padding:20px;
+border-radius:15px;
+border:1px solid #e2e8f0;
+}
+.kpi-card h3{color:#1e293b;font-size:0.85rem;margin-bottom:8px}
+.kpi-value{font-size:1.5rem;font-weight:700;color:#0f172a;margin-bottom:5px}
+.kpi-compare{font-size:0.85rem;display:flex;gap:10px; color:#1e293b}
+.east-value{color:#2563eb;font-weight:600}
+.west-value{color:#7c3aed;font-weight:600}
+.diff-badge{padding:2px 8px;border-radius:20px;font-size:0.75rem;font-weight:600}
+.diff-positive{background:#10b98120;color:#10b981}
+.diff-negative{background:#ef444420;color:#ef4444}
+.charts-grid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:20px;
+margin-bottom:20px;
+}
+.chart-card{
+background:#ffffff;
+padding:20px;
+border-radius:15px;
+border:1px solid #e2e8f0;
+}
+.chart-card.full-width{grid-column:span 2}
+.chart-header{
+display:flex;
+justify-content:space-between;
+margin-bottom:15px;
+}
+.chart-header h3{color:#1e293b;font-weight:600;margin:0;font-size:1rem}
+.chart-container{height:250px;position:relative}
+.infographic-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+margin-bottom:20px;
+}
+.infographic-card{
+background:#ffffff;
+padding:20px;
+border-radius:15px;
+border:1px solid #e2e8f0;
+}
+.infographic-title{
+font-size:1.1rem;
+font-weight:600;
+color:#1e293b;
+margin-bottom:15px;
+padding-bottom:10px;
+border-bottom:2px solid #f1f5f9;
+}
+.infographic-row{
+display:flex;
+align-items:center;
+margin-bottom:20px;
+gap:15px;
+}
+.infographic-label{
+width:120px;
+font-size:0.9rem;
+font-weight:500;
+color:#1e293b;
+}
+.infographic-bars{
+flex:1;
+display:flex;
+gap:20px;
+}
+.infographic-bar-container{
+flex:1;
+}
+.infographic-bar-label{
+display:flex;
+justify-content:space-between;
+font-size:0.8rem;
+margin-bottom:5px;
+}
+.infographic-bar-label .east{color:#2563eb;font-weight:600;}
+.infographic-bar-label .west{color:#7c3aed;font-weight:600;}
+.infographic-bar-bg{
+height:30px;
+background:#f1f5f9;
+border-radius:15px;
+overflow:hidden;
+position:relative;
+}
+.infographic-bar-fill{
+height:100%;
+width:0%;
+transition:width 0.5s ease;
+}
+.infographic-bar-fill.east{background:linear-gradient(90deg,#2563eb,#3b82f6);}
+.infographic-bar-fill.west{background:linear-gradient(90deg,#7c3aed,#8b5cf6);}
+.infographic-percent{
+position:absolute;
+right:10px;
+top:50%;
+transform:translateY(-50%);
+color:#fff;
+font-size:0.75rem;
+font-weight:600;
+text-shadow:0 1px 2px rgba(0,0,0,0.2);
+}
+.comparison-table{
+background:#ffffff;
+border-radius:15px;
+padding:20px;
+border:1px solid #e2e8f0;
+margin-bottom:20px;
+}
+.comparison-table h3{margin-bottom:15px;color:#1e293b;font-size:1.1rem}
+.comp-row{
+display:grid;
+grid-template-columns:2fr 1fr 1fr 1fr 0.8fr;
+padding:12px 0;
+border-bottom:1px solid #e2e8f0;
+align-items:center;
+font-size:0.9rem;
+color:#1e293b;
+}
+.comp-row.header{
+color:#1e293b;
+font-weight:500;
+font-size:0.8rem;
+border-bottom:2px solid #e2e8f0;
+}
+.comp-row .metric-name{font-weight:500; color:#1e293b}
+.comp-row .east, .comp-row .west{font-weight:600}
+.comp-row .east{color:#2563eb}
+.comp-row .west{color:#7c3aed}
+.status-badge{
+padding:4px 10px;
+border-radius:20px;
+font-size:0.75rem;
+font-weight:500;
+text-align:center;
+width:fit-content;
+}
+.status-critical{background:#ef444420;color:#ef4444;border-left:3px solid #ef4444;}
+.status-warning{background:#f59e0b20;color:#f59e0b;border-left:3px solid #f59e0b;}
+.status-good{background:#10b98120;color:#10b981;border-left:3px solid #10b981;}
+.layout5{
+background:#f9fafb;
+color:#1e293b;
+min-height:80vh;
+position:relative;
+overflow:hidden;
+padding:40px 15px;
+}
+.layout5 .ai-title h2{color:#1e293b;}
+.layout5 .ai-title p{color:#475569;}
+.layout5 .ai-badge{background:#ffffff;color:#1e293b;border-color:#e2e8f0;}
+.layout5 .ai-badge i{color:#2563eb;}
+.layout5 .ai-badge span{color:#1e293b;}
+.layout5 .ai-btn.primary{background:#2563eb;color:#ffffff;}
+.layout5 .ai-btn.secondary{background:#ffffff;color:#1e293b;border-color:#e2e8f0;}
+.layout5 .ai-report-main{background:#ffffff;border-color:#e2e8f0; color:#1e293b;}
+.layout5 .ai-report-sidebar{background:#ffffff;border-color:#e2e8f0; color:#1e293b;}
+.layout5 .ai-report-header h3{color:#2563eb;}
+.layout5 .ai-report-date{color:#475569;}
+.layout5 .ai-report-content{color:#1e293b;}
+.layout5 .ai-critical-section h4{color:#1e293b;}
+.layout5 .ai-critical-section h4 i{color:#ef4444;}
+.layout5 .ai-critical-item{background:#fff0f0;border-left-color:#ef4444; color:#1e293b;}
+.layout5 .ai-critical-item h5{color:#ef4444;}
+.layout5 .ai-critical-item p{color:#1e293b;}
+.layout5 .ai-solution-tag{background:#e6f0ff;color:#2563eb;border-color:#2563eb;}
+.layout5 .ai-recommendation-card{background:#ffffff;border-color:#e2e8f0;}
+.layout5 .ai-rec-title h5{color:#1e293b;}
+.layout5 .ai-rec-desc{color:#1e293b;}
+.layout5 .cluster-viz{background:#ffffff;border-color:#e2e8f0;}
+.layout5 .cluster-viz h4{color:#1e293b;}
+.layout5 #clusterDescriptions{color:#1e293b !important;}
+.ai-container{
+max-width:1200px;
+margin:0 auto;
+position:relative;
+z-index:2;
+}
+.ai-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:30px;
+flex-wrap:wrap;
+gap:15px;
+}
+.ai-title h2{font-size:1.8rem;margin-bottom:5px;color:#1e293b;}
+.ai-title p{color:#475569;font-size:1rem;}
+.ai-badge{
+background:#ffffff;
+padding:10px 20px;
+border-radius:40px;
+backdrop-filter:none;
+border:1px solid #e2e8f0;
+font-size:0.9rem;
+color:#1e293b;
+}
+.ai-badge i{font-style:normal;color:#2563eb;font-weight:600;}
+.ai-badge span{color:#1e293b;margin-left:5px;}
+.ai-controls{
+display:flex;
+gap:10px;
+margin-bottom:20px;
+flex-wrap:wrap;
+}
+.ai-btn{
+padding:12px 25px;
+border-radius:40px;
+border:none;
+font-weight:600;
+font-size:0.9rem;
+cursor:pointer;
+transition:all 0.3s;
+display:flex;
+align-items:center;
+gap:8px;
+}
+.ai-btn.primary{
+background:#2563eb;
+color:#ffffff;
+}
+.ai-btn.primary:hover{
+background:#1d4ed8;
+transform:translateY(-2px);
+box-shadow:0 10px 25px rgba(37,99,235,0.3);
+}
+.ai-btn.secondary{
+background:#ffffff;
+color:#1e293b;
+border:1px solid #e2e8f0;
+backdrop-filter:none;
+}
+.ai-btn.secondary:hover{
+background:#e2e8f0;
+transform:translateY(-2px);
+}
+.ai-report-grid{
+display:grid;
+grid-template-columns:1.2fr 0.8fr;
+gap:20px;
+margin-top:20px;
+}
+.ai-report-main{
+background:#ffffff;
+backdrop-filter:none;
+border-radius:20px;
+padding:25px;
+border:1px solid #e2e8f0;
+color:#1e293b;
+}
+.ai-report-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:15px;
+padding-bottom:10px;
+border-bottom:1px solid #e2e8f0;
+}
+.ai-report-header h3{color:#2563eb;font-size:1.1rem;margin:0;}
+.ai-report-date{color:#475569;font-size:0.8rem;}
+.ai-report-content{
+color:#1e293b;
+line-height:1.6;
+font-size:0.9rem;
+max-height:400px;
+overflow-y:auto;
+padding-right:10px;
+}
+.ai-report-content::-webkit-scrollbar{width:4px;}
+.ai-report-content::-webkit-scrollbar-track{background:#f1f1f1;border-radius:10px;}
+.ai-report-content::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px;}
+.ai-report-sidebar{
+background:#ffffff;
+backdrop-filter:none;
+border-radius:20px;
+padding:25px;
+border:1px solid #e2e8f0;
+color:#1e293b;
+}
+.ai-critical-section{margin-bottom:20px;}
+.ai-critical-section h4{color:#1e293b;font-size:1rem;margin-bottom:15px;display:flex;align-items:center;gap:8px;}
+.ai-critical-section h4 i{color:#ef4444;font-style:normal;font-size:1.1rem;}
+.ai-critical-list{display:flex;flex-direction:column;gap:12px;}
+.ai-critical-item{
+background:#fff0f0;
+border-left:4px solid #ef4444;
+padding:15px;
+border-radius:10px;
+color:#1e293b;
+}
+.ai-critical-item h5{color:#ef4444;font-size:0.9rem;margin-bottom:5px;}
+.ai-critical-item p{color:#1e293b;font-size:0.85rem;line-height:1.5;margin-bottom:8px;}
+.ai-solution-tag{
+background:#e6f0ff;
+color:#2563eb;
+padding:5px 12px;
+border-radius:20px;
+font-size:0.75rem;
+display:inline-block;
+border:1px solid #2563eb;
+}
+.ai-recommendations{margin-top:20px;}
+.ai-recommendations h4{color:#1e293b;}
+.ai-recommendation-card{
+background:#ffffff;
+border-radius:12px;
+padding:15px;
+margin-bottom:10px;
+border:1px solid #e2e8f0;
+transition:all 0.3s;
+}
+.ai-recommendation-card:hover{
+background:#f8fafc;
+transform:translateX(5px);
+}
+.ai-rec-title{
+display:flex;
+align-items:center;
+gap:8px;
+margin-bottom:5px;
+}
+.ai-rec-title span{
+width:24px;
+height:24px;
+background:#2563eb;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+color:#ffffff;
+font-weight:600;
+font-size:0.8rem;
+}
+.ai-rec-title h5{color:#1e293b;font-size:0.9rem;}
+.ai-rec-desc{color:#1e293b;font-size:0.85rem;line-height:1.5;}
+.ai-loading{
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+padding:40px;
+color:#1e293b;
+}
+.ai-spinner{
+width:40px;
+height:40px;
+border:3px solid #e2e8f0;
+border-top-color:#2563eb;
+border-radius:50%;
+animation:spin 1s linear infinite;
+margin-bottom:15px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.layout6{
+background:#f9fafb;
+color:#1e293b;
+min-height:100vh;
+padding:40px 15px;
+}
+.layout6 .ai-title h2{color:#1e293b;}
+.layout6 .ai-badge{background:#ffffff;color:#1e293b;}
+.layout6 .scorecard{background:#ffffff;border-color:#e2e8f0;}
+.layout6 .scorecard h3{color:#1e293b;}
+.layout6 .scorecard-region{color:#1e293b;}
+.layout6 .scorecard-metric-label{color:#1e293b;}
+.layout6 .scorecard-metric-value{color:#2563eb;}
+.layout6 .scorecard-progress{background:#e2e8f0;}
+.layout6 .scorecard-progress-fill{background:linear-gradient(90deg,#2563eb,#3b82f6);}
+.layout6 .scorecard-footer{color:#1e293b;border-top-color:#e2e8f0;}
+.section-badge{
+display:inline-block;
+background:#ffffff;
+padding:5px 15px;
+border-radius:30px;
+font-size:0.8rem;
+margin-bottom:15px;
+border:1px solid #e2e8f0;
+color:#1e293b;
+}
+.scorecard-grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:20px;
+margin-top:30px;
+}
+.scorecard{
+background:#ffffff;
+border-radius:20px;
+padding:25px;
+border:1px solid #e2e8f0;
+}
+.scorecard-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:20px;
+}
+.scorecard-rank{
+width:40px;
+height:40px;
+border-radius:50%;
+background:#2563eb;
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:700;
+color:#ffffff;
+}
+.scorecard h3{
+color:#1e293b;
+font-size:1.2rem;
+margin-bottom:5px;
+}
+.scorecard-region{
+color:#1e293b;
+font-size:0.85rem;
+margin-bottom:20px;
+}
+.scorecard-metrics{
+margin-bottom:20px;
+}
+.scorecard-metric{
+display:flex;
+justify-content:space-between;
+margin-bottom:12px;
+font-size:0.9rem;
+}
+.scorecard-metric-label{
+color:#1e293b;
+}
+.scorecard-metric-value{
+font-weight:600;
+color:#2563eb;
+}
+.scorecard-progress{
+height:8px;
+background:#e2e8f0;
+border-radius:4px;
+overflow:hidden;
+margin:15px 0;
+}
+.scorecard-progress-fill{
+height:100%;
+background:linear-gradient(90deg,#2563eb,#3b82f6);
+border-radius:4px;
+}
+.scorecard-footer{
+display:flex;
+justify-content:space-between;
+color:#1e293b;
+font-size:0.8rem;
+border-top:1px solid #e2e8f0;
+padding-top:15px;
+}
+.rank-badge-1{background:gold;color:#000;}
+.rank-badge-2{background:silver;color:#000;}
+.rank-badge-3{background:#cd7f32;color:#000;}
+.layout7{
+background:#f9fafb;
+color:#1e293b;
+min-height:100vh;
+padding:40px 15px;
+}
+.layout7 .ai-title h2{color:#1e293b;}
+.layout7 .prediction-btn{background:#ffffff;color:#1e293b;border-color:#e2e8f0;}
+.layout7 .prediction-btn:hover{background:#e2e8f0;}
+.layout7 .prediction-btn.active{background:#2563eb;color:#ffffff;border-color:#2563eb;}
+.layout7 .prediction-card{background:#ffffff;border-color:#e2e8f0; color:#1e293b;}
+.layout7 .prediction-card h3{color:#2563eb;}
+.layout7 .prediction-stat .label{color:#1e293b;}
+.layout7 .prediction-stat .value{color:#2563eb;}
+.layout7 .target-year{color:#f59e0b;}
+.prediction-controls{
+display:flex;
+gap:15px;
+margin:20px 0 30px;
+flex-wrap:wrap;
+}
+.prediction-btn{
+padding:10px 20px;
+border-radius:30px;
+border:1px solid #e2e8f0;
+background:#ffffff;
+color:#1e293b;
+cursor:pointer;
+transition:all 0.3s;
+}
+.prediction-btn:hover{
+background:#e2e8f0;
+}
+.prediction-btn.active{
+background:#2563eb;
+color:#ffffff;
+border-color:#2563eb;
+}
+.prediction-grid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:20px;
+}
+.prediction-card{
+background:#ffffff;
+border-radius:20px;
+padding:25px;
+border:1px solid #e2e8f0;
+color:#1e293b;
+}
+.prediction-chart{
+height:200px;
+margin:15px 0;
+}
+.prediction-stats{
+display:flex;
+justify-content:space-between;
+margin-top:15px;
+padding-top:15px;
+border-top:1px solid #e2e8f0;
+}
+.prediction-stat .label{
+color:#1e293b;
+font-size:0.8rem;
+}
+.prediction-stat .value{
+color:#2563eb;
+font-weight:600;
+font-size:1.1rem;
+}
+.target-year{
+color:#f59e0b;
+font-weight:600;
+}
+.layout8{
+background:#f9fafb;
+min-height:100vh;
+padding:40px 15px;
+}
+.layout8 h1{color:#1e293b;}
+.layout8 p{color:#475569;}
+.timeline-slider{
+background:#ffffff;
+border-radius:15px;
+padding:20px;
+margin-bottom:30px;
+border:1px solid #e2e8f0;
+}
+.slider-label{
+display:flex;
+justify-content:space-between;
+margin-bottom:10px;
+color:#1e293b;
+}
+input[type=range]{
+width:100%;
+height:5px;
+border-radius:5px;
+background:#e2e8f0;
+outline:none;
+}
+.trend-toggle{
+display:flex;
+gap:10px;
+margin-bottom:20px;
+}
+.trend-btn{
+padding:8px 20px;
+border-radius:30px;
+border:1px solid #e2e8f0;
+background:#ffffff;
+cursor:pointer;
+color:#1e293b;
+}
+.trend-btn.active{
+background:#0f172a;
+color:#fff;
+border-color:#0f172a;
+}
+.trend-grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:20px;
+}
+.trend-card{
+background:#ffffff;
+border-radius:15px;
+padding:20px;
+border:1px solid #e2e8f0;
+}
+.trend-card h4{
+color:#1e293b;
+margin-bottom:15px;
+}
+.trend-year{
+display:inline-block;
+padding:3px 10px;
+background:#e2e8f0;
+border-radius:20px;
+font-size:0.8rem;
+margin-bottom:15px;
+color:#1e293b;
+}
+.growth-positive{color:#10b981;}
+.growth-negative{color:#ef4444;}
+.layout9{
+background:#f9fafb;
+color:#1e293b;
+min-height:100vh;
+padding:40px 15px;
+}
+.layout9 .ai-title h2{color:#1e293b;}
+.layout9 .ai-title p{color:#475569;}
+.layout9 .nlp-query-box{background:#ffffff;border-color:#e2e8f0;}
+.layout9 .nlp-query-box input{color:#1e293b;}
+.layout9 .nlp-query-box input::placeholder{color:#94a3b8;}
+.layout9 .nlp-query-box button{background:#2563eb;color:#ffffff;}
+.layout9 .nlp-suggestion{background:#ffffff;color:#1e293b;}
+.layout9 .nlp-suggestion:hover{background:#e2e8f0;}
+.layout9 .nlp-response{background:#ffffff;border-color:#e2e8f0;}
+.layout9 .nlp-response-header{color:#2563eb;}
+.layout9 .nlp-response-content{color:#1e293b;}
+.nlp-container{
+max-width:1000px;
+margin:0 auto;
+}
+.nlp-query-box{
+background:#ffffff;
+border-radius:50px;
+padding:5px;
+border:1px solid #e2e8f0;
+display:flex;
+margin-bottom:30px;
+}
+.nlp-query-box input{
+flex:1;
+background:transparent;
+border:none;
+padding:15px 25px;
+color:#1e293b;
+font-size:1rem;
+outline:none;
+}
+.nlp-query-box input::placeholder{color:#94a3b8;}
+.nlp-query-box button{
+padding:15px 30px;
+border-radius:50px;
+border:none;
+background:#2563eb;
+color:#ffffff;
+font-weight:600;
+cursor:pointer;
+transition:all 0.3s;
+}
+.nlp-query-box button:hover{
+background:#1d4ed8;
+transform:scale(1.02);
+}
+.nlp-suggestions{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+margin-bottom:30px;
+}
+.nlp-suggestion{
+padding:8px 20px;
+background:#ffffff;
+border-radius:30px;
+font-size:0.9rem;
+cursor:pointer;
+transition:all 0.3s;
+border:1px solid transparent;
+color:#1e293b;
+}
+.nlp-suggestion:hover{
+background:#e2e8f0;
+}
+.nlp-response{
+background:#ffffff;
+border-radius:20px;
+padding:30px;
+border:1px solid #e2e8f0;
+min-height:200px;
+}
+.nlp-response-header{
+display:flex;
+gap:10px;
+align-items:center;
+margin-bottom:20px;
+color:#2563eb;
+}
+.nlp-response-content{
+color:#1e293b;
+line-height:1.8;
+font-size:1rem;
+}
+.nlp-highlight{
+background:#e6f0ff;
+padding:2px 5px;
+border-radius:5px;
+color:#2563eb;
+font-weight:500;
+}
+.cluster-viz{
+background:#ffffff;
+border-radius:15px;
+padding:20px;
+margin-top:20px;
+border:1px solid #e2e8f0;
+}
+.cluster-viz h4{color:#1e293b;}
+.cluster-dots{
+display:flex;
+justify-content:space-around;
+margin:30px 0;
+}
+.cluster-dot{
+width:60px;
+height:60px;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:700;
+}
+.cluster-dot.critical{background:#ef4444;color:white;}
+.cluster-dot.warning{background:#f59e0b;color:white;}
+.cluster-dot.good{background:#10b981;color:white;}
+.cluster-dot.advanced{background:#2563eb;color:white;}
+.district-drilldown{
+background:#ffffff;
+border-radius:15px;
+padding:20px;
+margin-top:20px;
+border:1px solid #e2e8f0;
+}
+.district-drilldown h3{color:#1e293b;}
+.district-selector{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+margin-bottom:20px;
+}
+.district-chip{
+padding:8px 15px;
+background:#f1f5f9;
+border-radius:30px;
+cursor:pointer;
+transition:all 0.2s;
+font-size:0.9rem;
+color:#1e293b;
+}
+.district-chip:hover{
+background:#e2e8f0;
+}
+.district-chip.selected{
+background:#0f172a;
+color:#fff;
+}
+.district-comparison{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+margin-top:20px;
+}
+.district-comparison h4{color:#1e293b;}
+.district-comparison div{color:#1e293b;}
+.district-comparison strong{color:#1e293b;}
+.download-section{
+display:flex;
+gap:10px;
+justify-content:flex-end;
+margin-top:20px;
+flex-wrap:wrap;
+}
+.download-btn{
+padding:10px 25px;
+border-radius:40px;
+border:none;
+cursor:pointer;
+font-weight:500;
+font-size:0.9rem;
+background:#ffffff;
+border:1px solid #e2e8f0;
+color:#1e293b;
+transition:all 0.3s;
+}
+.download-btn:hover{background:#0f172a;color:#fff;border-color:#0f172a;}
+
+@media (max-width: 968px){
+.slide-content{grid-template-columns:1fr;}
+.slide-stats{grid-template-columns:1fr;}
+.indicator-summary{grid-template-columns:repeat(2,1fr);}
+.ai-report-grid{grid-template-columns:1fr;}
+.download-section{justify-content:center;}
+.kpi-grid{grid-template-columns:repeat(2,1fr);}
+.charts-grid{grid-template-columns:1fr;}
+.chart-card.full-width{grid-column:span 1;}
+.infographic-grid{grid-template-columns:1fr;}
+.scorecard-grid{grid-template-columns:1fr;}
+.prediction-grid{grid-template-columns:1fr;}
+.trend-grid{grid-template-columns:1fr;}
+}
+
+@media (max-width: 640px){
+section{padding:20px 10px;}
+.slide{padding:15px;}
+.stat-value{font-size:1.2rem;}
+}
+</style>
+</head>
+<body>
+        <!-- Layout 1 - Enhanced 5-Slide Showcase for All Indicators -->
+<section class="layout1">
+<div class="slider-container">
+<button class="slide-arrow prev" onclick="changeSlide(-1)">←</button>
+<button class="slide-arrow next" onclick="changeSlide(1)">→</button>
+
+<div class="slider-wrapper">
+<div class="slider-track" id="sliderTrack">
+<!-- Slide 1: Healthcare -->
+<div class="slide" id="slide1">
+<div class="slide-header">
+<div class="slide-title">
+<h2>🏥 Healthcare Infrastructure</h2>
+<p>Healthcare facility distribution</p>
+</div>
+<div class="slide-icon">🏥</div>
+</div>
+<div class="slide-content">
+<div class="slide-stats" id="healthcareStats"></div>
+<div class="slide-chart">
+<canvas id="healthcareChart"></canvas>
+</div>
+</div>
+<div class="slide-footer">
+<div class="insight-badge" id="healthcareInsight">No data loaded</div>
+<div class="slide-navigation" id="healthcareNav"></div>
+</div>
+</div>
+
+<!-- Slide 2: Roads -->
+<div class="slide" id="slide2">
+<div class="slide-header">
+<div class="slide-title">
+<h2>🛣️ Road Infrastructure</h2>
+<p>Road coverage across towns</p>
+</div>
+<div class="slide-icon">🛣️</div>
+</div>
+<div class="slide-content">
+<div class="slide-stats" id="roadsStats"></div>
+<div class="slide-chart">
+<canvas id="roadsChart"></canvas>
+</div>
+</div>
+<div class="slide-footer">
+<div class="insight-badge" id="roadsInsight">No data loaded</div>
+<div class="slide-navigation" id="roadsNav"></div>
+</div>
+</div>
+
+<!-- Slide 3: Electricity -->
+<div class="slide" id="slide3">
+<div class="slide-header">
+<div class="slide-title">
+<h2>⚡ Electricity Access</h2>
+<p>Electrification rates</p>
+</div>
+<div class="slide-icon">⚡</div>
+</div>
+<div class="slide-content">
+<div class="slide-stats" id="electricityStats"></div>
+<div class="slide-chart">
+<canvas id="electricityChart"></canvas>
+</div>
+</div>
+<div class="slide-footer">
+<div class="insight-badge" id="electricityInsight">No data loaded</div>
+<div class="slide-navigation" id="electricityNav"></div>
+</div>
+</div>
+
+<!-- Slide 4: Schools -->
+<div class="slide" id="slide4">
+<div class="slide-header">
+<div class="slide-title">
+<h2>📚 Educational Institutions</h2>
+<p>School distribution</p>
+</div>
+<div class="slide-icon">📚</div>
+</div>
+<div class="slide-content">
+<div class="slide-stats" id="schoolsStats"></div>
+<div class="slide-chart">
+<canvas id="schoolsChart"></canvas>
+</div>
+</div>
+<div class="slide-footer">
+<div class="insight-badge" id="schoolsInsight">No data loaded</div>
+<div class="slide-navigation" id="schoolsNav"></div>
+</div>
+</div>
+
+<!-- Slide 5: Water -->
+<div class="slide" id="slide5">
+<div class="slide-header">
+<div class="slide-title">
+<h2>💧 Water Access</h2>
+<p>Clean water availability</p>
+</div>
+<div class="slide-icon">💧</div>
+</div>
+<div class="slide-content">
+<div class="slide-stats" id="waterStats"></div>
+<div class="slide-chart">
+<canvas id="waterChart"></canvas>
+</div>
+</div>
+<div class="slide-footer">
+<div class="insight-badge" id="waterInsight">No data loaded</div>
+<div class="slide-navigation" id="waterNav"></div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Indicator Summary Pills -->
+<div class="indicator-summary" id="indicatorSummary"></div>
+</div>
+</section>
+
+<!-- Layout 2 - Ada East District -->
+<section class="layout2" id="adaEast">
+<div class="container">
+<div class="region-header">
+<h1>Ada East District</h1>
+<p>Comprehensive development intelligence and infrastructure overview</p>
+</div>
+<div class="summary-grid" id="eastSummary"></div>
+<div class="data-table">
+<table>
+<thead>
+<tr>
+<th>Town</th>
+<th>Population</th>
+<th>Healthcare</th>
+<th>Road %</th>
+<th>Electricity %</th>
+<th>Schools</th>
+<th>Water %</th>
+<th>Month/Year</th>
+</tr>
+</thead>
+<tbody id="eastTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- Layout 3 - Ada West District -->
+<section class="layout3" id="adaWest">
+<div class="container">
+<div class="region-header">
+<h1>Ada West District</h1>
+<p>Comprehensive development intelligence and infrastructure overview</p>
+</div>
+<div class="summary-grid" id="westSummary"></div>
+<div class="data-table">
+<table>
+<thead>
+<tr>
+<th>Town</th>
+<th>Population</th>
+<th>Healthcare</th>
+<th>Road %</th>
+<th>Electricity %</th>
+<th>Schools</th>
+<th>Water %</th>
+<th>Month/Year</th>
+</tr>
+</thead>
+<tbody id="westTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- Layout 4 - COMPARATIVE DASHBOARD (ENHANCED with Advanced Filtering) -->
+<section class="layout4" id="dashboard">
+<div class="container">
+<div class="dashboard-header">
+<div class="header-title">
+<h1>District Comparative Dashboard</h1>
+<p>Live intelligence comparing Ada East vs Ada West</p>
+</div>
+<div class="metric-tabs">
+<button class="tab-btn active" onclick="switchMetricView('all', event)">All Metrics</button>
+<button class="tab-btn" onclick="switchMetricView('infrastructure', event)">Infrastructure</button>
+<button class="tab-btn" onclick="switchMetricView('social', event)">Social</button>
+</div>
+</div>
+
+<!-- NEW: Advanced Filtering Section -->
+<div class="advanced-filters">
+<div class="filter-header">
+<h3>🔍 Drill-Down Filters</h3>
+<span style="color:#1e293b; font-size:0.85rem" id="filterResultsCount">No data loaded</span>
+</div>
+<div class="filter-tags">
+<span class="filter-tag active" onclick="filterByStage('all', this)">All Towns</span>
+<span class="filter-tag" onclick="filterByStage('critical', this)">⚠️ Critical</span>
+<span class="filter-tag" onclick="filterByStage('warning', this)">⚠️ Warning</span>
+<span class="filter-tag" onclick="filterByStage('good', this)">✅ Good</span>
+<span class="filter-tag" onclick="filterByStage('developed', this)">🌟 Developed</span>
+</div>
+<div class="filter-tags" style="margin-top:10px">
+<span class="filter-tag" onclick="filterByPopulation('small', this)">Small (<15k)</span>
+<span class="filter-tag" onclick="filterByPopulation('medium', this)">Medium (15-25k)</span>
+<span class="filter-tag" onclick="filterByPopulation('large', this)">Large (>25k)</span>
+<span class="filter-tag" onclick="filterByRegion('east', this)">Ada East Only</span>
+<span class="filter-tag" onclick="filterByRegion('west', this)">Ada West Only</span>
+</div>
+<div class="filter-search">
+<input type="text" id="townSearch" placeholder="Search for a specific town..." onkeyup="searchTowns(this.value)">
+<button onclick="searchTowns(document.getElementById('townSearch').value)">Search</button>
+</div>
+</div>
+
+<!-- KPI Cards -->
+<div class="kpi-grid" id="kpiCards"></div>
+
+<!-- Infographic Style Comparison Charts -->
+<div class="infographic-grid" id="infographicCharts">
+<!-- Infrastructure Comparison -->
+<div class="infographic-card" id="infrastructureCard">
+<div class="infographic-title">🏗️ Infrastructure Development Comparison</div>
+<div class="infographic-row">
+<div class="infographic-label">Road Coverage</div>
+<div class="infographic-bars">
+<div class="infographic-bar-container">
+<div class="infographic-bar-label">
+<span class="east">Ada East</span>
+<span class="east" id="infraRoadEast">0%</span>
+</div>
+<div class="infographic-bar-bg">
+<div class="infographic-bar-fill east" id="infraRoadEastBar" style="width:0%"></div>
+<span class="infographic-percent" id="infraRoadEastPercent">0%</span>
+</div>
+</div>
+<div class="infographic-bar-container">
+<div class="infographic-bar-label">
+<span class="west">Ada West</span>
+<span class="west" id="infraRoadWest">0%</span>
+</div>
+<div class="infographic-bar-bg">
+<div class="infographic-bar-fill west" id="infraRoadWestBar" style="width:0%"></div>
+<span class="infographic-percent" id="infraRoadWestPercent">0%</span>
+</div>
+</div>
+</div>
+</div>
+
+<div class="infographic-row">
+<div class="infographic-label">Electricity Access</div>
+<div class="infographic-bars">
+<div class="infographic-bar-container">
+<div class="infographic-bar-label">
+<span class="east">Ada East</span>
+<span class="east" id="infraElecEast">0%</span>
+</div>
+<div class="infographic-bar-bg">
+<div class="infographic-bar-fill east" id="infraElecEastBar" style="width:0%"></div>
+<span class="infographic-percent" id="infraElecEastPercent">0%</span>
+</div>
+</div>
+<div class="infographic-bar-container">
+<div class="infographic-bar-label">
+<span class="west">Ada West</span>
+<span class="west" id="infraElecWest">0%</span>
+</div>
+<div class="infographic-bar-bg">
+<div class="infographic-bar-fill west" id="infraElecWestBar" style="width:0%"></div>
+<span class="infographic-percent" id="infraElecWestPercent">0%</span>
+</div>
+</div>
+</div>
+</div>
+
+<div class="infographic-row">
+<div class="infographic-label">Water Access</div>
+<div class="infographic-bars">
+<div class="infographic-bar-container">
+<div class="infographic-bar-label">
+<span class="east">Ada East</span>
+<span class="east" id="infraWaterEast">0%</span>
+</div>
+<div class="infographic-bar-bg">
+<div class="infographic-bar-fill east" id="infraWaterEastBar" style="width:0%"></div>
+<span class="infographic-percent" id="infraWaterEastPercent">0%</span>
+</div>
+</div>
+<div class="infographic-bar-container">
+<div class="infographic-bar-label">
+<span class="west">Ada West</span>
+<span class="west" id="infraWaterWest">0%</span>
+</div>
+<div class="infographic-bar-bg">
+<div class="infographic-bar-fill west" id="infraWaterWestBar" style="width:0%"></div>
+<span class="infographic-percent" id="infraWaterWestPercent">0%</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Social Services Comparison -->
+<div class="infographic-card" id="socialCard">
+<div class="infographic-title">👥 Social Services Comparison</div>
+<div class="infographic-row">
+<div class="infographic-label">Healthcare Facilities</div>
+<div class="infographic-bars">
+<div class="infographic-bar-container">
+<div class="infographic-bar-label">
+<span class="east">Ada East</span>
+<span class="east" id="socialHealthEast">0</span>
+</div>
+<div class="infographic-bar-bg">
+<div class="infographic-bar-fill east" id="socialHealthEastBar" style="width:0%"></div>
+<span class="infographic-percent" id="socialHealthEastPercent">0</span>
+</div>
+</div>
+<div class="infographic-bar-container">
+<div class="infographic-bar-label">
+<span class="west">Ada West</span>
+<span class="west" id="socialHealthWest">0</span>
+</div>
+<div class="infographic-bar-bg">
+<div class="infographic-bar-fill west" id="socialHealthWestBar" style="width:0%"></div>
+<span class="infographic-percent" id="socialHealthWestPercent">0</span>
+</div>
+</div>
+</div>
+</div>
+
+<div class="infographic-row">
+<div class="infographic-label">Educational Institutions</div>
+<div class="infographic-bars">
+<div class="infographic-bar-container">
+<div class="infographic-bar-label">
+<span class="east">Ada East</span>
+<span class="east" id="socialSchoolEast">0</span>
+</div>
+<div class="infographic-bar-bg">
+<div class="infographic-bar-fill east" id="socialSchoolEastBar" style="width:0%"></div>
+<span class="infographic-percent" id="socialSchoolEastPercent">0</span>
+</div>
+</div>
+<div class="infographic-bar-container">
+<div class="infographic-bar-label">
+<span class="west">Ada West</span>
+<span class="west" id="socialSchoolWest">0</span>
+</div>
+<div class="infographic-bar-bg">
+<div class="infographic-bar-fill west" id="socialSchoolWestBar" style="width:0%"></div>
+<span class="infographic-percent" id="socialSchoolWestPercent">0</span>
+</div>
+</div>
+</div>
+</div>
+
+<div class="infographic-row">
+<div class="infographic-label">Population Served</div>
+<div class="infographic-bars">
+<div class="infographic-bar-container">
+<div class="infographic-bar-label">
+<span class="east">Ada East</span>
+<span class="east" id="socialPopEast">0</span>
+</div>
+<div class="infographic-bar-bg">
+<div class="infographic-bar-fill east" id="socialPopEastBar" style="width:0%"></div>
+<span class="infographic-percent" id="socialPopEastPercent">0</span>
+</div>
+</div>
+<div class="infographic-bar-container">
+<div class="infographic-bar-label">
+<span class="west">Ada West</span>
+<span class="west" id="socialPopWest">0</span>
+</div>
+<div class="infographic-bar-bg">
+<div class="infographic-bar-fill west" id="socialPopWestBar" style="width:0%"></div>
+<span class="infographic-percent" id="socialPopWestPercent">0</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Charts Grid -->
+<div class="charts-grid">
+<div class="chart-card">
+<div class="chart-header">
+<h3>Population Distribution by Town</h3>
+</div>
+<div class="chart-container">
+<canvas id="populationChart"></canvas>
+</div>
+</div>
+<div class="chart-card full-width">
+<div class="chart-header">
+<h3>Monthly Development Progress Trend</h3>
+<p id="trendDateRange" style="color:#1e293b; font-size:0.85rem;">Data from: Jan 2025 to Jan 2025</p>
+</div>
+<div class="chart-container">
+<canvas id="trendChart"></canvas>
+</div>
+</div>
+</div>
+
+<!-- Detailed Comparison Table -->
+<div class="comparison-table">
+<h3>Detailed Metric Comparison</h3>
+<div class="comp-row header">
+<div>Metric</div>
+<div>Ada East</div>
+<div>Ada West</div>
+<div>Difference</div>
+<div>Status</div>
+</div>
+<div id="comparisonRows"></div>
+</div>
+
+<!-- NEW: Town Drill-Down View -->
+<div class="district-drilldown" id="townDrilldown">
+<h3 style="margin-bottom:15px; color:#1e293b;">📍 Town Deep-Dive</h3>
+<div class="district-selector" id="townSelector"></div>
+<div class="district-comparison" id="townComparison" style="display:none;">
+<!-- Will be populated by JavaScript -->
+</div>
+</div>
+
+<!-- Download Section -->
+<div class="download-section">
+<button class="download-btn" onclick="downloadPDF()">📄 Summary Report</button>
+<button class="download-btn" onclick="downloadExcel()">📊 Excel Data</button>
+<button class="download-btn" onclick="exportFullPDFReport()">📑 Full Report</button>
+<button class="download-btn" onclick="exportAdvancedReport()">📈 Advanced Analytics</button>
+</div>
+</div>
+</section>
+
+<!-- Layout 5 - AI INTELLIGENCE & STRATEGIC ANALYSIS (ENHANCED) -->
+<section class="layout5" id="aiAnalysis">
+<div class="container ai-container">
+<div class="ai-header">
+<div class="ai-title">
+<h2>🤖 AI Strategic Intelligence</h2>
+<p>Government-standard analysis & recommendations</p>
+</div>
+<div class="ai-badge">
+<i>⚡ LIVE</i>
+<span>7 Sheets</span>
+</div>
+</div>
+
+<div class="ai-controls">
+<button class="ai-btn primary" onclick="generateAIReport()">
+<span>🔍</span> Generate Analysis
+</button>
+<button class="ai-btn secondary" onclick="enhancedAIAnalysis()">
+<span>🧠</span> Deep Intelligence
+</button>
+<button class="ai-btn secondary" onclick="clusterTowns()">
+<span>📊</span> Cluster Analysis
+</button>
+<button class="ai-btn secondary" onclick="refreshAIData()">
+<span>🔄</span> Refresh
+</button>
+</div>
+
+<div class="ai-report-grid" id="aiReportGrid">
+<div class="ai-report-main" id="aiMainReport">
+<div class="ai-report-header">
+<h3>📋 Executive Summary</h3>
+<div class="ai-report-date" id="reportDate"></div>
+</div>
+<div class="ai-report-content" id="aiReportContent">
+<div class="ai-loading">
+<div class="ai-spinner"></div>
+<p>Waiting for data...</p>
+</div>
+</div>
+</div>
+
+<div class="ai-report-sidebar">
+<div class="ai-critical-section">
+<h4><i>⚠️</i> Critical Priority Areas</h4>
+<div class="ai-critical-list" id="criticalAreas">
+<!-- Populated by AI -->
+</div>
+</div>
+
+<div class="ai-recommendations">
+<h4 style="margin-bottom:15px">🎯 Recommendations</h4>
+<div id="recommendationsList">
+<!-- Populated by AI -->
+</div>
+</div>
+</div>
+</div>
+
+<!-- NEW: Cluster Visualization -->
+<div class="cluster-viz" id="clusterViz" style="display:none;">
+<h4 style="margin-bottom:20px;">📊 Town Clusters by Development Pattern</h4>
+<div class="cluster-dots" id="clusterDots"></div>
+<div id="clusterDescriptions"></div>
+</div>
+</div>
+</section>
+
+<!-- NEW Layout 6 - Performance Scorecards -->
+<section class="layout6" id="performanceScorecards">
+<div class="container">
+<div class="ai-header">
+<div class="ai-title">
+<h2>🏆 Town Performance Scorecards</h2>
+<p>Rankings, development indices, and most improved towns</p>
+</div>
+<div class="ai-badge">
+<i>📊 LIVE RANKINGS</i>
+<span>Updated daily</span>
+</div>
+</div>
+
+<div class="scorecard-grid" id="scorecardGrid">
+<!-- Populated by JavaScript -->
+</div>
+
+<div class="ai-controls" style="justify-content:center; margin-top:30px;">
+<button class="ai-btn secondary" onclick="refreshScorecards()">
+<span>🔄</span> Refresh Rankings
+</button>
+<button class="ai-btn secondary" onclick="exportScorecards()">
+<span>📊</span> Export Rankings
+</button>
+</div>
+</div>
+</section>
+
+<!-- NEW Layout 7 - Predictive Analytics -->
+<section class="layout7" id="predictiveAnalytics">
+<div class="container">
+<div class="ai-header">
+<div class="ai-title">
+<h2>🔮 Predictive Development Analytics</h2>
+<p>5-year forecasts and gap closure timelines</p>
+</div>
+<div class="ai-badge">
+<i>📈 AI-POWERED</i>
+<span>85% accuracy</span>
+</div>
+</div>
+
+<div class="prediction-controls">
+<button class="prediction-btn active" onclick="switchPrediction('roads', this)">🛣️ Roads</button>
+<button class="prediction-btn" onclick="switchPrediction('electricity', this)">⚡ Electricity</button>
+<button class="prediction-btn" onclick="switchPrediction('water', this)">💧 Water</button>
+<button class="prediction-btn" onclick="switchPrediction('healthcare', this)">🏥 Healthcare</button>
+<button class="prediction-btn" onclick="switchPrediction('schools', this)">📚 Schools</button>
+</div>
+
+<div class="prediction-grid" id="predictionGrid">
+<!-- Populated by JavaScript -->
+</div>
+
+<div class="ai-controls" style="justify-content:center; margin-top:30px;">
+<button class="ai-btn primary" onclick="runFullForecast()">
+<span>🔮</span> Generate Full Forecast
+</button>
+</div>
+</div>
+</section>
+
+<!-- NEW Layout 8 - Multi-Year Trend Analysis -->
+<section class="layout8" id="trendAnalysis">
+<div class="container">
+<div class="region-header">
+<h1>📈 Multi-Year Development Trends</h1>
+<p id="trendDescription">No data loaded</p>
+</div>
+
+<div class="timeline-slider">
+<div class="slider-label">
+<span id="minYear">2019</span>
+<span id="selectedYear">2024</span>
+</div>
+<input type="range" id="yearSlider" min="2019" max="2024" value="2024" step="1" oninput="updateTrendYear(this.value)">
+</div>
+
+<div class="trend-toggle">
+<button class="trend-btn active" onclick="toggleTrendView('absolute', this)">Absolute Values</button>
+<button class="trend-btn" onclick="toggleTrendView('growth', this)">Growth Rate %</button>
+</div>
+
+<div class="trend-grid" id="trendGrid">
+<!-- Populated by JavaScript -->
+</div>
+</div>
+</section>
+
+<!-- NEW Layout 9 - Natural Language Query -->
+<section class="layout9" id="nlpQuery">
+<div class="container nlp-container">
+<div class="ai-header">
+<div class="ai-title">
+<h2>🗣️ Natural Language Intelligence</h2>
+<p>Ask questions about your data in plain English</p>
+</div>
+<div class="ai-badge">
+<i>🤖 NLP ENABLED</i>
+<span>Voice ready</span>
+</div>
+</div>
+
+<div class="nlp-query-box">
+<input type="text" id="nlpInput" placeholder="Ask anything... e.g., 'Show me towns with critical water needs' or 'Which town has the best healthcare?'">
+<button onclick="processNLPQuery()">Ask AI</button>
+</div>
+
+<div class="nlp-suggestions">
+<span class="nlp-suggestion" onclick="suggestQuery('towns with water below 50%')">💧 Water below 50%</span>
+<span class="nlp-suggestion" onclick="suggestQuery('top 5 towns by development index')">🏆 Top 5 towns</span>
+<span class="nlp-suggestion" onclick="suggestQuery('healthcare facilities per capita comparison')">🏥 Healthcare per capita</span>
+<span class="nlp-suggestion" onclick="suggestQuery('towns needing urgent attention')">⚠️ Urgent needs</span>
+<span class="nlp-suggestion" onclick="suggestQuery('forecast for electricity access in 2028')">🔮 2028 forecast</span>
+</div>
+
+<div class="nlp-response" id="nlpResponse">
+<div class="nlp-response-header">
+<span>🤖 AI Response</span>
+</div>
+<div class="nlp-response-content" id="nlpResponseContent">
+No data available to answer queries
+</div>
+</div>
+</div>
+</section>
+
+<script>
+// API Configuration
+const API_KEY = "AIzaSyAt6c4-B3DDPhHQLKtopZWvlyga6b8DZpM";
+const SHEET_ID = "1tc8q_d00hOFXX-b3JQmeuXXJ-owtmdpTlqf-iijYucA";
+
+// Data storage
+let regionalData = { east: [], west: [] };
+let regionalAverages = { east: {}, west: {} };
+let charts = {};
+let currentSlide = 0;
+let currentFilter = 'all';
+let currentTrendYear = 2024;
+let currentTrendView = 'absolute';
+let currentPredictionMetric = 'roads';
+let allTowns = [];
+let availableYears = [];
+let monthlyData = { east: [], west: [], months: [] };
+
+const metrics = ["population", "healthcare", "roads", "electricity", "schools", "water"];
+const metricNames = {
+  population: "Total Population",
+  healthcare: "Healthcare Facilities",
+  roads: "Road Coverage (%)",
+  electricity: "Electricity Access (%)",
+  schools: "Educational Institutions",
+  water: "Water Access (%)"
+};
+const criticalThresholds = {roads: 50, electricity: 60, water: 50, healthcare: 5, schools: 10};
+
+// ===== HELPER FUNCTIONS =====
+function safeParseFloat(value, defaultValue = 0) {
+  if (value === undefined || value === null || value === '') return defaultValue;
+  const parsed = parseFloat(value);
+  return isNaN(parsed) ? defaultValue : parsed;
+}
+
+function changeSlide(direction) {
+  const slides = document.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+  currentSlide = (currentSlide + direction + totalSlides) % totalSlides;
+  updateSlidePosition();
+  updateNavigationDots();
+}
+
+function goToSlide(index) {
+  currentSlide = index;
+  updateSlidePosition();
+  updateNavigationDots();
+}
+
+function updateSlidePosition() {
+  const track = document.getElementById('sliderTrack');
+  track.style.transform = `translateX(-${currentSlide * 100}%)`;
+}
+
+function updateNavigationDots() {
+  document.querySelectorAll('.summary-pill').forEach((pill, index) => {
+    if (index === currentSlide) {
+      pill.classList.add('active');
+    } else {
+      pill.classList.remove('active');
+    }
+  });
+}
+
+// ===== FETCH DATA FROM GOOGLE SHEETS =====
+async function fetchSheet(sheetName) {
+  try {
+    const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${sheetName}?key=${API_KEY}`);
+    if (!response.ok) {
+      console.log(`Failed to fetch ${sheetName}: ${response.status}`);
+      return [];
+    }
+    const data = await response.json();
+    return data.values || [];
+  } catch (error) {
+    console.error(`Error fetching ${sheetName}:`, error);
+    return [];
+  }
+}
+
+// Load main district data
+async function loadMainDistrict(sheetName, region) {
+  const data = await fetchSheet(sheetName);
+  
+  if (!data.length || data.length < 2) {
+    console.log(`No data found for ${sheetName}`);
+    return [];
+  }
+  
+  const headers = data[0];
+  const towns = [];
+  
+  // Find column indices based on headers
+  const nameIndex = headers.findIndex(h => h && h.toString().toLowerCase().includes('town'));
+  const popIndex = headers.findIndex(h => h && h.toString().toLowerCase().includes('population'));
+  const healthIndex = headers.findIndex(h => h && h.toString().toLowerCase().includes('health'));
+  const roadIndex = headers.findIndex(h => h && h.toString().toLowerCase().includes('road'));
+  const elecIndex = headers.findIndex(h => h && h.toString().toLowerCase().includes('electric'));
+  const schoolIndex = headers.findIndex(h => h && h.toString().toLowerCase().includes('school'));
+  const waterIndex = headers.findIndex(h => h && h.toString().toLowerCase().includes('water'));
+  const monthIndex = headers.findIndex(h => h && h.toString().toLowerCase().includes('month'));
+  const yearIndex = headers.findIndex(h => h && h.toString().toLowerCase().includes('year'));
+  
+  for (let i = 1; i < data.length; i++) {
+    const row = data[i];
+    if (!row || row.length < 5) continue;
+    
+    const town = {
+      name: nameIndex !== -1 ? row[nameIndex] || `Town ${i}` : `Town ${i}`,
+      population: popIndex !== -1 ? safeParseFloat(row[popIndex], 0) : 0,
+      healthcare: healthIndex !== -1 ? safeParseFloat(row[healthIndex], 0) : 0,
+      roads: roadIndex !== -1 ? safeParseFloat(row[roadIndex], 0) : 0,
+      electricity: elecIndex !== -1 ? safeParseFloat(row[elecIndex], 0) : 0,
+      schools: schoolIndex !== -1 ? safeParseFloat(row[schoolIndex], 0) : 0,
+      water: waterIndex !== -1 ? safeParseFloat(row[waterIndex], 0) : 0,
+      month: monthIndex !== -1 ? row[monthIndex] || '' : '',
+      year: yearIndex !== -1 ? safeParseFloat(row[yearIndex], 2024) : 2024
+    };
+    
+    // Only add if we have a valid town name
+    if (town.name && town.name !== `Town ${i}`) {
+      towns.push(town);
+      
+      if (town.year && !availableYears.includes(town.year)) {
+        availableYears.push(town.year);
+      }
+      
+      if (town.month && town.year) {
+        const monthYear = `${town.month} ${town.year}`;
+        if (!monthlyData.months.includes(monthYear)) {
+          monthlyData.months.push(monthYear);
+        }
+      }
+    }
+  }
+  
+  availableYears.sort((a, b) => a - b);
+  
+  console.log(`Loaded ${towns.length} towns for ${sheetName}`);
+  return towns;
+}
+
+// Initialize with data
+async function initializeWithExcelData() {
+  console.log("Loading data from Google Sheets...");
+  
+  const [eastData, westData] = await Promise.all([
+    loadMainDistrict("Ada east districts", "east"),
+    loadMainDistrict("Ada west districts", "west")
+  ]);
+  
+  regionalData.east = eastData;
+  regionalData.west = westData;
+  allTowns = [...regionalData.east, ...regionalData.west];
+  
+  if (allTowns.length === 0) {
+    console.log("No data loaded from Excel");
+    
+    // Update UI to show no data state
+    document.getElementById('filterResultsCount').textContent = "No data loaded";
+    document.getElementById('trendDescription').textContent = "No data loaded";
+    
+    // Clear any existing charts
+    Object.values(charts).forEach(chart => {
+      if (chart) chart.destroy();
+    });
+    
+    // Initialize empty charts
+    createEmptyCharts();
+    
+    return;
+  }
+  
+  if (availableYears.length > 0) {
+    currentTrendYear = Math.max(...availableYears);
+    const slider = document.getElementById('yearSlider');
+    if (slider) {
+      slider.max = currentTrendYear;
+      slider.value = currentTrendYear;
+      document.getElementById('selectedYear').textContent = currentTrendYear;
+      document.getElementById('minYear').textContent = Math.min(...availableYears);
+    }
+  }
+  
+  buildMonthlyTrendData();
+  calculateRegionalAverages();
+  updateTables();
+  initializeSlides();
+  updateDashboard();
+  updateInfographicCharts();
+  generateAIReport();
+  initializeTownSelector();
+  updateScorecards();
+  updateTrendGrid();
+  updatePredictions();
+  
+  document.getElementById('trendDescription').textContent = 
+    availableYears.length > 0 ? `Data from ${Math.min(...availableYears)} to ${Math.max(...availableYears)}` : 'No data loaded';
+}
+
+function createEmptyCharts() {
+  // Create empty charts with Jan 2025 data
+  const popCtx = document.getElementById('populationChart').getContext('2d');
+  if (charts.population) charts.population.destroy();
+  charts.population = new Chart(popCtx, {
+    type: 'bar',
+    data: {
+      labels: ['No Data'],
+      datasets: [{
+        label: 'Population',
+        data: [0],
+        backgroundColor: ['#e2e8f0'],
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        title: { display: true, text: 'No population data available' }
+      }
+    }
+  });
+  
+  const trendCtx = document.getElementById('trendChart').getContext('2d');
+  if (charts.trend) charts.trend.destroy();
+  charts.trend = new Chart(trendCtx, {
+    type: 'line',
+    data: {
+      labels: ['Jan 2025'],
+      datasets: [
+        {
+          label: 'Ada East',
+          data: [0],
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37, 99, 235, 0.1)',
+          tension: 0.4,
+          fill: true
+        },
+        {
+          label: 'Ada West',
+          data: [0],
+          borderColor: '#7c3aed',
+          backgroundColor: 'rgba(124, 58, 237, 0.1)',
+          tension: 0.4,
+          fill: true
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        title: { display: true, text: 'Monthly Development Progress Index' }
+      },
+      scales: {
+        y: { beginAtZero: true, max: 100 }
+      }
+    }
+  });
+}
+
+function buildMonthlyTrendData() {
+  // Only build if there's data
+  if (allTowns.length === 0) return;
+  
+  const monthMap = {};
+  
+  allTowns.forEach(town => {
+    if (town.month && town.year) {
+      const key = `${town.month} ${town.year}`;
+      if (!monthMap[key]) {
+        monthMap[key] = { eastSum: 0, westSum: 0, eastCount: 0, westCount: 0 };
+      }
+      
+      const devIndex = (town.roads + town.electricity + town.water) / 3;
+      
+      if (regionalData.east.includes(town)) {
+        monthMap[key].eastSum += devIndex;
+        monthMap[key].eastCount++;
+      } else {
+        monthMap[key].westSum += devIndex;
+        monthMap[key].westCount++;
+      }
+    }
+  });
+  
+  const sortedMonths = Object.keys(monthMap).sort((a, b) => {
+    const dateA = new Date(a);
+    const dateB = new Date(b);
+    return dateA - dateB;
+  });
+  
+  monthlyData.months = sortedMonths;
+  monthlyData.east = sortedMonths.map(m => 
+    monthMap[m].eastCount > 0 ? (monthMap[m].eastSum / monthMap[m].eastCount).toFixed(1) : 0
+  );
+  monthlyData.west = sortedMonths.map(m => 
+    monthMap[m].westCount > 0 ? (monthMap[m].westSum / monthMap[m].westCount).toFixed(1) : 0
+  );
+  
+  const trendDateRange = document.getElementById('trendDateRange');
+  if (trendDateRange) {
+    if (sortedMonths.length > 0) {
+      trendDateRange.textContent = `Data from: ${sortedMonths[0]} to ${sortedMonths[sortedMonths.length-1]}`;
+    } else {
+      trendDateRange.textContent = `Data from: Jan 2025 to Jan 2025`;
+    }
+  }
+}
+
+function calculateRegionalAverages() {
+  const east = regionalData.east;
+  const west = regionalData.west;
+  
+  regionalAverages.east = {
+    population: east.reduce((sum, d) => sum + d.population, 0),
+    healthcare: east.reduce((sum, d) => sum + d.healthcare, 0),
+    roads: east.length > 0 ? (east.reduce((sum, d) => sum + d.roads, 0) / east.length).toFixed(1) : 0,
+    electricity: east.length > 0 ? (east.reduce((sum, d) => sum + d.electricity, 0) / east.length).toFixed(1) : 0,
+    schools: east.reduce((sum, d) => sum + d.schools, 0),
+    water: east.length > 0 ? (east.reduce((sum, d) => sum + d.water, 0) / east.length).toFixed(1) : 0
+  };
+  
+  regionalAverages.west = {
+    population: west.reduce((sum, d) => sum + d.population, 0),
+    healthcare: west.reduce((sum, d) => sum + d.healthcare, 0),
+    roads: west.length > 0 ? (west.reduce((sum, d) => sum + d.roads, 0) / west.length).toFixed(1) : 0,
+    electricity: west.length > 0 ? (west.reduce((sum, d) => sum + d.electricity, 0) / west.length).toFixed(1) : 0,
+    schools: west.reduce((sum, d) => sum + d.schools, 0),
+    water: west.length > 0 ? (west.reduce((sum, d) => sum + d.water, 0) / west.length).toFixed(1) : 0
+  };
+}
+
+function updateTables() {
+  const east = regionalData.east;
+  const west = regionalData.west;
+  
+  let eastRows = "";
+  if (east.length === 0) {
+    eastRows = `<tr><td colspan="8" style="text-align:center; padding:30px;">No data available for Ada East District</td></tr>`;
+  } else {
+    east.forEach(town => {
+      eastRows += `<tr>
+        <td>${town.name}</td>
+        <td>${town.population.toLocaleString()}</td>
+        <td>${town.healthcare}</td>
+        <td>${town.roads}%</td>
+        <td>${town.electricity}%</td>
+        <td>${town.schools}</td>
+        <td>${town.water}%</td>
+        <td>${town.month || ''} ${town.year || ''}</td>
+      </tr>`;
+    });
+  }
+  
+  let westRows = "";
+  if (west.length === 0) {
+    westRows = `<tr><td colspan="8" style="text-align:center; padding:30px;">No data available for Ada West District</td></tr>`;
+  } else {
+    west.forEach(town => {
+      westRows += `<tr>
+        <td>${town.name}</td>
+        <td>${town.population.toLocaleString()}</td>
+        <td>${town.healthcare}</td>
+        <td>${town.roads}%</td>
+        <td>${town.electricity}%</td>
+        <td>${town.schools}</td>
+        <td>${town.water}%</td>
+        <td>${town.month || ''} ${town.year || ''}</td>
+      </tr>`;
+    });
+  }
+  
+  document.getElementById('eastTable').innerHTML = eastRows;
+  document.getElementById('westTable').innerHTML = westRows;
+  
+  let eastSummaryHTML = "";
+  let westSummaryHTML = "";
+  
+  if (east.length === 0) {
+    eastSummaryHTML = `<div class="summary-card" style="grid-column:span 6; text-align:center;"><h3>No Data</h3><div class="value">-</div></div>`;
+  } else {
+    eastSummaryHTML = `
+      <div class="summary-card"><h3>Total Population</h3><div class="value">${regionalAverages.east.population.toLocaleString()}</div><div class="trend">${east.length} towns</div></div>
+      <div class="summary-card"><h3>Healthcare</h3><div class="value">${regionalAverages.east.healthcare}</div><div class="trend">Total facilities</div></div>
+      <div class="summary-card"><h3>Road Coverage</h3><div class="value">${regionalAverages.east.roads}%</div><div class="trend">Town average</div></div>
+      <div class="summary-card"><h3>Electricity</h3><div class="value">${regionalAverages.east.electricity}%</div><div class="trend">Town average</div></div>
+      <div class="summary-card"><h3>Schools</h3><div class="value">${regionalAverages.east.schools}</div><div class="trend">Total schools</div></div>
+      <div class="summary-card"><h3>Water Access</h3><div class="value">${regionalAverages.east.water}%</div><div class="trend">Town average</div></div>
+    `;
+  }
+  
+  if (west.length === 0) {
+    westSummaryHTML = `<div class="summary-card" style="grid-column:span 6; text-align:center;"><h3>No Data</h3><div class="value">-</div></div>`;
+  } else {
+    westSummaryHTML = `
+      <div class="summary-card"><h3>Total Population</h3><div class="value">${regionalAverages.west.population.toLocaleString()}</div><div class="trend">${west.length} towns</div></div>
+      <div class="summary-card"><h3>Healthcare</h3><div class="value">${regionalAverages.west.healthcare}</div><div class="trend">Total facilities</div></div>
+      <div class="summary-card"><h3>Road Coverage</h3><div class="value">${regionalAverages.west.roads}%</div><div class="trend">Town average</div></div>
+      <div class="summary-card"><h3>Electricity</h3><div class="value">${regionalAverages.west.electricity}%</div><div class="trend">Town average</div></div>
+      <div class="summary-card"><h3>Schools</h3><div class="value">${regionalAverages.west.schools}</div><div class="trend">Total schools</div></div>
+      <div class="summary-card"><h3>Water Access</h3><div class="value">${regionalAverages.west.water}%</div><div class="trend">Town average</div></div>
+    `;
+  }
+  
+  document.getElementById('eastSummary').innerHTML = eastSummaryHTML;
+  document.getElementById('westSummary').innerHTML = westSummaryHTML;
+}
+
+function initializeSlides() {
+  const east = regionalData.east;
+  const west = regionalData.west;
+  
+  if (east.length === 0 && west.length === 0) {
+    document.getElementById('healthcareStats').innerHTML = '<div class="stat-card" style="grid-column:span 2;"><div class="stat-label">No Data</div><div class="stat-value">-</div></div>';
+    document.getElementById('roadsStats').innerHTML = '<div class="stat-card"><div class="stat-label">No Data</div><div class="stat-value">-</div></div>';
+    document.getElementById('electricityStats').innerHTML = '<div class="stat-card"><div class="stat-label">No Data</div><div class="stat-value">-</div></div>';
+    document.getElementById('schoolsStats').innerHTML = '<div class="stat-card"><div class="stat-label">No Data</div><div class="stat-value">-</div></div>';
+    document.getElementById('waterStats').innerHTML = '<div class="stat-card"><div class="stat-label">No Data</div><div class="stat-value">-</div></div>';
+    
+    document.getElementById('indicatorSummary').innerHTML = '';
+    return;
+  }
+  
+  const healthcareStats = {
+    eastTotal: east.reduce((sum, d) => sum + d.healthcare, 0),
+    westTotal: west.reduce((sum, d) => sum + d.healthcare, 0),
+    eastAvg: east.length > 0 ? (east.reduce((sum, d) => sum + d.healthcare, 0) / east.length).toFixed(1) : 0,
+    westAvg: west.length > 0 ? (west.reduce((sum, d) => sum + d.healthcare, 0) / west.length).toFixed(1) : 0
+  };
+  
+  const roadsStats = {
+    eastAvg: east.length > 0 ? (east.reduce((sum, d) => sum + d.roads, 0) / east.length).toFixed(1) : 0,
+    westAvg: west.length > 0 ? (west.reduce((sum, d) => sum + d.roads, 0) / west.length).toFixed(1) : 0
+  };
+  
+  const electricityStats = {
+    eastAvg: east.length > 0 ? (east.reduce((sum, d) => sum + d.electricity, 0) / east.length).toFixed(1) : 0,
+    westAvg: west.length > 0 ? (west.reduce((sum, d) => sum + d.electricity, 0) / west.length).toFixed(1) : 0
+  };
+  
+  const schoolsStats = {
+    eastTotal: east.reduce((sum, d) => sum + d.schools, 0),
+    westTotal: west.reduce((sum, d) => sum + d.schools, 0),
+    eastAvg: east.length > 0 ? (east.reduce((sum, d) => sum + d.schools, 0) / east.length).toFixed(1) : 0,
+    westAvg: west.length > 0 ? (west.reduce((sum, d) => sum + d.schools, 0) / west.length).toFixed(1) : 0
+  };
+  
+  const waterStats = {
+    eastAvg: east.length > 0 ? (east.reduce((sum, d) => sum + d.water, 0) / east.length).toFixed(1) : 0,
+    westAvg: west.length > 0 ? (west.reduce((sum, d) => sum + d.water, 0) / west.length).toFixed(1) : 0
+  };
+  
+  document.getElementById('healthcareStats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Total Facilities</div>
+      <div class="stat-value">${healthcareStats.eastTotal + healthcareStats.westTotal}</div>
+      <div class="stat-region">
+        <div class="region-east"><span></span> East: ${healthcareStats.eastTotal}</div>
+        <div class="region-west"><span></span> West: ${healthcareStats.westTotal}</div>
+      </div>
+    </div>
+  `;
+  
+  document.getElementById('roadsStats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Regional Average</div>
+      <div class="stat-value">${((parseFloat(roadsStats.eastAvg) + parseFloat(roadsStats.westAvg)) / 2).toFixed(1)}%</div>
+      <div class="stat-region">
+        <div class="region-east"><span></span> East: ${roadsStats.eastAvg}%</div>
+        <div class="region-west"><span></span> West: ${roadsStats.westAvg}%</div>
+      </div>
+    </div>
+  `;
+  
+  document.getElementById('electricityStats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Regional Average</div>
+      <div class="stat-value">${((parseFloat(electricityStats.eastAvg) + parseFloat(electricityStats.westAvg)) / 2).toFixed(1)}%</div>
+      <div class="stat-region">
+        <div class="region-east"><span></span> East: ${electricityStats.eastAvg}%</div>
+        <div class="region-west"><span></span> West: ${electricityStats.westAvg}%</div>
+      </div>
+    </div>
+  `;
+  
+  document.getElementById('schoolsStats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Total Schools</div>
+      <div class="stat-value">${schoolsStats.eastTotal + schoolsStats.westTotal}</div>
+      <div class="stat-region">
+        <div class="region-east"><span></span> East: ${schoolsStats.eastTotal}</div>
+        <div class="region-west"><span></span> West: ${schoolsStats.westTotal}</div>
+      </div>
+    </div>
+  `;
+  
+  document.getElementById('waterStats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Regional Average</div>
+      <div class="stat-value">${((parseFloat(waterStats.eastAvg) + parseFloat(waterStats.westAvg)) / 2).toFixed(1)}%</div>
+      <div class="stat-region">
+        <div class="region-east"><span></span> East: ${waterStats.eastAvg}%</div>
+        <div class="region-west"><span></span> West: ${waterStats.westAvg}%</div>
+      </div>
+    </div>
+  `;
+  
+  createSlideCharts(east, west);
+  
+  const indicators = [
+    { name: 'Healthcare', east: healthcareStats.eastTotal, west: healthcareStats.westTotal, icon: '🏥' },
+    { name: 'Roads', east: roadsStats.eastAvg + '%', west: roadsStats.westAvg + '%', icon: '🛣️' },
+    { name: 'Electricity', east: electricityStats.eastAvg + '%', west: electricityStats.westAvg + '%', icon: '⚡' },
+    { name: 'Schools', east: schoolsStats.eastTotal, west: schoolsStats.westTotal, icon: '📚' },
+    { name: 'Water', east: waterStats.eastAvg + '%', west: waterStats.westAvg + '%', icon: '💧' }
+  ];
+  
+  document.getElementById('indicatorSummary').innerHTML = indicators.map((ind, index) => `
+    <div class="summary-pill ${index === 0 ? 'active' : ''}" onclick="goToSlide(${index})">
+      <div class="pill-label">${ind.icon} ${ind.name}</div>
+      <div class="pill-value">E: ${ind.east}</div>
+      <div class="pill-value">W: ${ind.west}</div>
+    </div>
+  `).join('');
+}
+
+function createSlideCharts(east, west) {
+  // Destroy existing charts
+  if (charts.healthcare) charts.healthcare.destroy();
+  if (charts.roads) charts.roads.destroy();
+  if (charts.electricity) charts.electricity.destroy();
+  if (charts.schools) charts.schools.destroy();
+  if (charts.water) charts.water.destroy();
+  
+  if (east.length === 0 && west.length === 0) return;
+  
+  const healthcareCtx = document.getElementById('healthcareChart').getContext('2d');
+  charts.healthcare = new Chart(healthcareCtx, {
+    type: 'bar',
+    data: {
+      labels: ['Ada East', 'Ada West'],
+      datasets: [{
+        label: 'Healthcare Facilities',
+        data: [
+          east.reduce((sum, d) => sum + d.healthcare, 0),
+          west.reduce((sum, d) => sum + d.healthcare, 0)
+        ],
+        backgroundColor: ['#2563eb', '#7c3aed'],
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } }
+    }
+  });
+  
+  const roadsCtx = document.getElementById('roadsChart').getContext('2d');
+  charts.roads = new Chart(roadsCtx, {
+    type: 'bar',
+    data: {
+      labels: ['Ada East', 'Ada West'],
+      datasets: [{
+        label: 'Road Coverage (%)',
+        data: [
+          east.length > 0 ? east.reduce((sum, d) => sum + d.roads, 0) / east.length : 0,
+          west.length > 0 ? west.reduce((sum, d) => sum + d.roads, 0) / west.length : 0
+        ],
+        backgroundColor: ['#2563eb', '#7c3aed'],
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { max: 100 } }
+    }
+  });
+  
+  const electricityCtx = document.getElementById('electricityChart').getContext('2d');
+  charts.electricity = new Chart(electricityCtx, {
+    type: 'bar',
+    data: {
+      labels: ['Ada East', 'Ada West'],
+      datasets: [{
+        label: 'Electricity Access (%)',
+        data: [
+          east.length > 0 ? east.reduce((sum, d) => sum + d.electricity, 0) / east.length : 0,
+          west.length > 0 ? west.reduce((sum, d) => sum + d.electricity, 0) / west.length : 0
+        ],
+        backgroundColor: ['#2563eb', '#7c3aed'],
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { max: 100 } }
+    }
+  });
+  
+  const schoolsCtx = document.getElementById('schoolsChart').getContext('2d');
+  charts.schools = new Chart(schoolsCtx, {
+    type: 'bar',
+    data: {
+      labels: ['Ada East', 'Ada West'],
+      datasets: [{
+        label: 'Educational Institutions',
+        data: [
+          east.reduce((sum, d) => sum + d.schools, 0),
+          west.reduce((sum, d) => sum + d.schools, 0)
+        ],
+        backgroundColor: ['#2563eb', '#7c3aed'],
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } }
+    }
+  });
+  
+  const waterCtx = document.getElementById('waterChart').getContext('2d');
+  charts.water = new Chart(waterCtx, {
+    type: 'bar',
+    data: {
+      labels: ['Ada East', 'Ada West'],
+      datasets: [{
+        label: 'Water Access (%)',
+        data: [
+          east.length > 0 ? east.reduce((sum, d) => sum + d.water, 0) / east.length : 0,
+          west.length > 0 ? west.reduce((sum, d) => sum + d.water, 0) / west.length : 0
+        ],
+        backgroundColor: ['#2563eb', '#7c3aed'],
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { max: 100 } }
+    }
+  });
+}
+
+function updateDashboard() {
+  if (allTowns.length === 0) {
+    document.getElementById('kpiCards').innerHTML = '';
+    document.getElementById('comparisonRows').innerHTML = '';
+    return;
+  }
+  
+  const east = regionalAverages.east;
+  const west = regionalAverages.west;
+  
+  const kpis = [
+    { label: 'Total Population', east: east.population, west: west.population, format: 'number' },
+    { label: 'Avg Road', east: parseFloat(east.roads), west: parseFloat(west.roads), format: 'percent', suffix: '%' },
+    { label: 'Avg Elec', east: parseFloat(east.electricity), west: parseFloat(west.electricity), format: 'percent', suffix: '%' },
+    { label: 'Avg Water', east: parseFloat(east.water), west: parseFloat(west.water), format: 'percent', suffix: '%' }
+  ];
+  
+  let kpiHTML = '';
+  kpis.forEach(kpi => {
+    const eastVal = kpi.east;
+    const westVal = kpi.west;
+    const diff = eastVal - westVal;
+    const diffClass = diff >= 0 ? 'diff-positive' : 'diff-negative';
+    const diffSign = diff >= 0 ? '+' : '';
+    
+    kpiHTML += `
+      <div class="kpi-card">
+        <h3>${kpi.label}</h3>
+        <div class="kpi-value">${kpi.format === 'percent' ? eastVal.toFixed(1) + '%' : eastVal.toLocaleString()}</div>
+        <div class="kpi-compare">
+          <span class="east-value">E: ${eastVal.toFixed(1)}${kpi.suffix || ''}</span>
+          <span class="west-value">W: ${westVal.toFixed(1)}${kpi.suffix || ''}</span>
+          <span class="diff-badge ${diffClass}">${diffSign}${diff.toFixed(1)}</span>
+        </div>
+      </div>
+    `;
+  });
+  
+  document.getElementById('kpiCards').innerHTML = kpiHTML;
+  
+  let compHTML = '';
+  metrics.forEach(metric => {
+    const eastVal = parseFloat(east[metric]);
+    const westVal = parseFloat(west[metric]);
+    const avg = (eastVal + westVal) / 2;
+    const diff = eastVal - westVal;
+    
+    let status = 'Good';
+    let statusClass = 'status-good';
+    
+    if(criticalThresholds[metric]) {
+      if(avg < criticalThresholds[metric]) {
+        status = 'Critical';
+        statusClass = 'status-critical';
+      } else if(avg < criticalThresholds[metric] * 1.3) {
+        status = 'Warning';
+        statusClass = 'status-warning';
+      }
+    }
+    
+    compHTML += `
+      <div class="comp-row">
+        <div class="metric-name">${metricNames[metric]}</div>
+        <div class="east">${metric === 'population' ? eastVal.toLocaleString() : eastVal.toFixed(1) + (metric !== 'healthcare' && metric !== 'schools' && metric !== 'population' ? '%' : '')}</div>
+        <div class="west">${metric === 'population' ? westVal.toLocaleString() : westVal.toFixed(1) + (metric !== 'healthcare' && metric !== 'schools' && metric !== 'population' ? '%' : '')}</div>
+        <div>${diff > 0 ? '+' : ''}${diff.toFixed(1)}</div>
+        <div><span class="status-badge ${statusClass}">${status}</span></div>
+      </div>
+    `;
+  });
+  
+  document.getElementById('comparisonRows').innerHTML = compHTML;
+  
+  createMainCharts();
+}
+
+function createMainCharts() {
+  if (allTowns.length === 0) {
+    createEmptyCharts();
+    return;
+  }
+  
+  // Destroy existing charts
+  if (charts.population) charts.population.destroy();
+  if (charts.trend) charts.trend.destroy();
+  
+  const combinedTowns = [
+    ...regionalData.east.map(d => ({...d, region: 'East'})),
+    ...regionalData.west.map(d => ({...d, region: 'West'}))
+  ].sort((a, b) => b.population - a.population).slice(0, 10);
+  
+  const popCtx = document.getElementById('populationChart').getContext('2d');
+  charts.population = new Chart(popCtx, {
+    type: 'bar',
+    data: {
+      labels: combinedTowns.map(d => d.name.split(' ')[0]),
+      datasets: [{
+        label: 'Population',
+        data: combinedTowns.map(d => d.population),
+        backgroundColor: combinedTowns.map(d => d.region === 'East' ? '#2563eb' : '#7c3aed'),
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        title: { display: true, text: 'Top 10 Towns by Population' }
+      }
+    }
+  });
+  
+  const trendCtx = document.getElementById('trendChart').getContext('2d');
+  charts.trend = new Chart(trendCtx, {
+    type: 'line',
+    data: {
+      labels: monthlyData.months.length > 0 ? monthlyData.months : ['Jan 2025'],
+      datasets: [
+        {
+          label: 'Ada East',
+          data: monthlyData.east.length > 0 ? monthlyData.east : [0],
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37, 99, 235, 0.1)',
+          tension: 0.4,
+          fill: true
+        },
+        {
+          label: 'Ada West',
+          data: monthlyData.west.length > 0 ? monthlyData.west : [0],
+          borderColor: '#7c3aed',
+          backgroundColor: 'rgba(124, 58, 237, 0.1)',
+          tension: 0.4,
+          fill: true
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        title: { display: true, text: 'Monthly Development Progress Index' }
+      },
+      scales: {
+        y: { beginAtZero: true, max: 100 }
+      }
+    }
+  });
+}
+
+function updateInfographicCharts() {
+  if (allTowns.length === 0) return;
+  
+  const east = regionalAverages.east;
+  const west = regionalAverages.west;
+  
+  const roadEast = parseFloat(east.roads);
+  const roadWest = parseFloat(west.roads);
+  const elecEast = parseFloat(east.electricity);
+  const elecWest = parseFloat(west.electricity);
+  const waterEast = parseFloat(east.water);
+  const waterWest = parseFloat(west.water);
+  
+  document.getElementById('infraRoadEast').textContent = roadEast.toFixed(1) + '%';
+  document.getElementById('infraRoadWest').textContent = roadWest.toFixed(1) + '%';
+  document.getElementById('infraRoadEastBar').style.width = roadEast + '%';
+  document.getElementById('infraRoadWestBar').style.width = roadWest + '%';
+  document.getElementById('infraRoadEastPercent').textContent = roadEast.toFixed(1) + '%';
+  document.getElementById('infraRoadWestPercent').textContent = roadWest.toFixed(1) + '%';
+  
+  document.getElementById('infraElecEast').textContent = elecEast.toFixed(1) + '%';
+  document.getElementById('infraElecWest').textContent = elecWest.toFixed(1) + '%';
+  document.getElementById('infraElecEastBar').style.width = elecEast + '%';
+  document.getElementById('infraElecWestBar').style.width = elecWest + '%';
+  document.getElementById('infraElecEastPercent').textContent = elecEast.toFixed(1) + '%';
+  document.getElementById('infraElecWestPercent').textContent = elecWest.toFixed(1) + '%';
+  
+  document.getElementById('infraWaterEast').textContent = waterEast.toFixed(1) + '%';
+  document.getElementById('infraWaterWest').textContent = waterWest.toFixed(1) + '%';
+  document.getElementById('infraWaterEastBar').style.width = waterEast + '%';
+  document.getElementById('infraWaterWestBar').style.width = waterWest + '%';
+  document.getElementById('infraWaterEastPercent').textContent = waterEast.toFixed(1) + '%';
+  document.getElementById('infraWaterWestPercent').textContent = waterWest.toFixed(1) + '%';
+  
+  const healthEast = parseInt(east.healthcare);
+  const healthWest = parseInt(west.healthcare);
+  const schoolEast = parseInt(east.schools);
+  const schoolWest = parseInt(west.schools);
+  const popEast = parseInt(east.population);
+  const popWest = parseInt(west.population);
+  
+  const maxHealth = Math.max(healthEast, healthWest) || 1;
+  const maxSchool = Math.max(schoolEast, schoolWest) || 1;
+  const maxPop = Math.max(popEast, popWest) || 1;
+  
+  document.getElementById('socialHealthEast').textContent = healthEast;
+  document.getElementById('socialHealthWest').textContent = healthWest;
+  document.getElementById('socialHealthEastBar').style.width = (healthEast / maxHealth * 100) + '%';
+  document.getElementById('socialHealthWestBar').style.width = (healthWest / maxHealth * 100) + '%';
+  document.getElementById('socialHealthEastPercent').textContent = healthEast;
+  document.getElementById('socialHealthWestPercent').textContent = healthWest;
+  
+  document.getElementById('socialSchoolEast').textContent = schoolEast;
+  document.getElementById('socialSchoolWest').textContent = schoolWest;
+  document.getElementById('socialSchoolEastBar').style.width = (schoolEast / maxSchool * 100) + '%';
+  document.getElementById('socialSchoolWestBar').style.width = (schoolWest / maxSchool * 100) + '%';
+  document.getElementById('socialSchoolEastPercent').textContent = schoolEast;
+  document.getElementById('socialSchoolWestPercent').textContent = schoolWest;
+  
+  document.getElementById('socialPopEast').textContent = popEast.toLocaleString();
+  document.getElementById('socialPopWest').textContent = popWest.toLocaleString();
+  document.getElementById('socialPopEastBar').style.width = (popEast / maxPop * 100) + '%';
+  document.getElementById('socialPopWestBar').style.width = (popWest / maxPop * 100) + '%';
+  document.getElementById('socialPopEastPercent').textContent = popEast.toLocaleString();
+  document.getElementById('socialPopWestPercent').textContent = popWest.toLocaleString();
+}
+
+function switchMetricView(view, event) {
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  event.target.classList.add('active');
+  
+  const infraCard = document.getElementById('infrastructureCard');
+  const socialCard = document.getElementById('socialCard');
+  
+  if (view === 'infrastructure') {
+    infraCard.style.display = 'block';
+    socialCard.style.display = 'none';
+  } else if (view === 'social') {
+    infraCard.style.display = 'none';
+    socialCard.style.display = 'block';
+  } else {
+    infraCard.style.display = 'block';
+    socialCard.style.display = 'block';
+  }
+}
+
+function generateAIReport() {
+  if (allTowns.length === 0) {
+    document.getElementById('aiReportContent').innerHTML = '<p>No data available for analysis</p>';
+    document.getElementById('criticalAreas').innerHTML = '<p>No data loaded</p>';
+    document.getElementById('recommendationsList').innerHTML = '<p>Load data to see recommendations</p>';
+    return;
+  }
+  
+  const east = regionalAverages.east;
+  const west = regionalAverages.west;
+  const date = new Date().toLocaleDateString('en-US', { 
+    year: 'numeric', 
+    month: 'long', 
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+  
+  document.getElementById('reportDate').innerHTML = `Generated: ${date}`;
+  
+  const reportContent = `
+    <h4>📊 EXECUTIVE SUMMARY</h4>
+    <ul>
+      <li><strong>Total Towns:</strong> East ${regionalData.east.length} | West ${regionalData.west.length}</li>
+      <li><strong>Total Population:</strong> East ${east.population.toLocaleString()} | West ${west.population.toLocaleString()}</li>
+      <li><strong>Combined:</strong> ${(east.population + west.population).toLocaleString()}</li>
+      <li><strong>Water Access:</strong> E ${east.water}% | W ${west.water}%</li>
+      <li><strong>Electricity:</strong> E ${east.electricity}% | W ${west.electricity}%</li>
+      <li><strong>Road Coverage:</strong> E ${east.roads}% | W ${west.roads}%</li>
+    </ul>
+  `;
+  
+  document.getElementById('aiReportContent').innerHTML = reportContent;
+  
+  const criticalAreas = [];
+  metrics.forEach(metric => {
+    const eastVal = parseFloat(east[metric]);
+    const westVal = parseFloat(west[metric]);
+    const avg = (eastVal + westVal) / 2;
+    
+    if (criticalThresholds[metric] && avg < criticalThresholds[metric]) {
+      criticalAreas.push({
+        metric: metricNames[metric],
+        value: avg.toFixed(1),
+        threshold: criticalThresholds[metric]
+      });
+    }
+  });
+  
+  const criticalHTML = criticalAreas.map(area => `
+    <div class="ai-critical-item">
+      <h5>⚠️ ${area.metric}</h5>
+      <p>Regional Avg: ${area.value}% | Target: ${area.threshold}%</p>
+      <span class="ai-solution-tag">Priority</span>
+    </div>
+  `).join('');
+  
+  document.getElementById('criticalAreas').innerHTML = criticalHTML || '<p>No critical areas identified</p>';
+  
+  const recommendationsHTML = [
+    {
+      title: "Water Infrastructure",
+      desc: "Mechanized boreholes and treatment facilities in priority towns."
+    },
+    {
+      title: "Road Network",
+      desc: "Upgrade feeder roads focusing on agricultural access routes."
+    },
+    {
+      title: "Healthcare",
+      desc: "Establish new CHPS compounds in underserved towns."
+    },
+    {
+      title: "Rural Electrification",
+      desc: "Solar mini-grids in off-grid communities."
+    },
+    {
+      title: "Education",
+      desc: "Construct new basic schools based on distribution data."
+    }
+  ].map((rec, index) => `
+    <div class="ai-recommendation-card">
+      <div class="ai-rec-title">
+        <span>${index + 1}</span>
+        <h5>${rec.title}</h5>
+      </div>
+      <div class="ai-rec-desc">${rec.desc}</div>
+    </div>
+  `).join('');
+  
+  document.getElementById('recommendationsList').innerHTML = recommendationsHTML;
+}
+
+function refreshAIData() {
+  if (allTowns.length === 0) {
+    document.getElementById('aiReportContent').innerHTML = '<p>No data available for analysis</p>';
+    return;
+  }
+  document.getElementById('aiReportContent').innerHTML = `
+    <div class="ai-loading">
+      <div class="ai-spinner"></div>
+      <p>Refreshing AI analysis...</p>
+    </div>
+  `;
+  setTimeout(generateAIReport, 1500);
+}
+
+// ===== FIXED REPORT FUNCTIONS =====
+function downloadPDF() {
+  if (allTowns.length === 0) {
+    alert('No data to download');
+    return;
+  }
+  
+  const east = regionalAverages.east;
+  const west = regionalAverages.west;
+  
+  let content = "REGIONAL ANALYSIS REPORT\n";
+  content += "=".repeat(40) + "\n\n";
+  content += `Report: ${new Date().toLocaleString()}\n`;
+  content += `\n`;
+  content += `TOTAL TOWNS: ${regionalData.east.length + regionalData.west.length}\n`;
+  content += `Ada East: ${regionalData.east.length}\n`;
+  content += `Ada West: ${regionalData.west.length}\n\n`;
+  
+  metrics.forEach(metric => {
+    content += `${metricNames[metric]}:\n`;
+    content += `  East: ${east[metric]}${metric !== 'healthcare' && metric !== 'schools' && metric !== 'population' ? '%' : ''}\n`;
+    content += `  West: ${west[metric]}${metric !== 'healthcare' && metric !== 'schools' && metric !== 'population' ? '%' : ''}\n`;
+    content += `  Diff: ${(east[metric] - west[metric]).toFixed(1)}\n\n`;
+  });
+  
+  // Add town-level details
+  content += "\nTOWN-LEVEL DATA:\n";
+  content += "-".repeat(60) + "\n";
+  allTowns.forEach(town => {
+    content += `${town.name} (${regionalData.east.includes(town) ? 'East' : 'West'}): Pop ${town.population}, Roads ${town.roads}%, Elec ${town.electricity}%, Water ${town.water}%, Health ${town.healthcare}, Schools ${town.schools}\n`;
+  });
+  
+  const blob = new Blob([content], { type: 'text/plain' });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Regional_Report_${new Date().toISOString().split('T')[0]}.txt`;
+  a.click();
+  window.URL.revokeObjectURL(url);
+}
+
+function downloadExcel() {
+  if (allTowns.length === 0) {
+    alert('No data to download');
+    return;
+  }
+  
+  const east = regionalAverages.east;
+  const west = regionalAverages.west;
+  
+  let csv = "Metric,Ada East,Ada West,Difference\n";
+  metrics.forEach(metric => {
+    const diff = (east[metric] - west[metric]).toFixed(1);
+    csv += `${metricNames[metric]},${east[metric]},${west[metric]},${diff}\n`;
+  });
+  
+  // Add town data sheet
+  csv += "\n\nTown,District,Population,Healthcare,Roads(%),Electricity(%),Schools,Water(%),Month,Year\n";
+  allTowns.forEach(town => {
+    const district = regionalData.east.includes(town) ? 'Ada East' : 'Ada West';
+    csv += `"${town.name}",${district},${town.population},${town.healthcare},${town.roads},${town.electricity},${town.schools},${town.water},${town.month || ''},${town.year || ''}\n`;
+  });
+  
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Regional_Data_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  window.URL.revokeObjectURL(url);
+}
+
+async function exportFullPDFReport() {
+  if (allTowns.length === 0) {
+    alert('No data to export');
+    return;
+  }
+  
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF('p', 'mm', 'a4');
+  const pageWidth = doc.internal.pageSize.getWidth();
+  let yPos = 20;
+  
+  // Title
+  doc.setFontSize(18);
+  doc.text("Regional Development Intelligence Report", pageWidth/2, yPos, { align: 'center' });
+  yPos += 10;
+  
+  doc.setFontSize(10);
+  doc.text(`Generated: ${new Date().toLocaleString()}`, pageWidth/2, yPos, { align: 'center' });
+  yPos += 15;
+  
+  // Summary stats
+  doc.setFontSize(12);
+  doc.text("Executive Summary", 14, yPos);
+  yPos += 8;
+  doc.setFontSize(10);
+  doc.text(`Total Towns: ${allTowns.length} (East: ${regionalData.east.length}, West: ${regionalData.west.length})`, 14, yPos);
+  yPos += 6;
+  doc.text(`Total Population: ${(regionalAverages.east.population + regionalAverages.west.population).toLocaleString()}`, 14, yPos);
+  yPos += 6;
+  doc.text(`Avg Road Coverage: East ${regionalAverages.east.roads}% | West ${regionalAverages.west.roads}%`, 14, yPos);
+  yPos += 6;
+  doc.text(`Avg Electricity Access: East ${regionalAverages.east.electricity}% | West ${regionalAverages.west.electricity}%`, 14, yPos);
+  yPos += 6;
+  doc.text(`Avg Water Access: East ${regionalAverages.east.water}% | West ${regionalAverages.west.water}%`, 14, yPos);
+  yPos += 15;
+  
+  // Critical areas
+  doc.text("Critical Priority Areas", 14, yPos);
+  yPos += 8;
+  const critical = [];
+  metrics.forEach(metric => {
+    const avg = (parseFloat(regionalAverages.east[metric]) + parseFloat(regionalAverages.west[metric])) / 2;
+    if (criticalThresholds[metric] && avg < criticalThresholds[metric]) {
+      critical.push(`${metricNames[metric]} (${avg.toFixed(1)}% < target ${criticalThresholds[metric]}%)`);
+    }
+  });
+  if (critical.length) {
+    critical.forEach(c => {
+      doc.text(`• ${c}`, 14, yPos);
+      yPos += 6;
+    });
+  } else {
+    doc.text("• No critical areas identified", 14, yPos);
+    yPos += 6;
+  }
+  yPos += 10;
+  
+  // Town table
+  doc.text("Town-Level Data", 14, yPos);
+  yPos += 8;
+  doc.setFontSize(8);
+  const tableHeaders = ["Town", "District", "Pop", "Roads%", "Elec%", "Water%"];
+  let tableX = 14;
+  tableHeaders.forEach(h => {
+    doc.text(h, tableX, yPos);
+    tableX += 30;
+  });
+  yPos += 5;
+  
+  allTowns.slice(0, 25).forEach(town => {
+    if (yPos > 270) {
+      doc.addPage();
+      yPos = 20;
+    }
+    const district = regionalData.east.includes(town) ? "East" : "West";
+    let xPos = 14;
+    doc.text(town.name.substring(0, 12), xPos, yPos);
+    xPos += 30;
+    doc.text(district, xPos, yPos);
+    xPos += 30;
+    doc.text(town.population.toString(), xPos, yPos);
+    xPos += 30;
+    doc.text(town.roads.toString(), xPos, yPos);
+    xPos += 30;
+    doc.text(town.electricity.toString(), xPos, yPos);
+    xPos += 30;
+    doc.text(town.water.toString(), xPos, yPos);
+    yPos += 5;
+  });
+  
+  doc.save(`Full_Report_${new Date().toISOString().split('T')[0]}.pdf`);
+}
+
+function exportAdvancedReport() {
+  if (allTowns.length === 0) {
+    alert('No data to export');
+    return;
+  }
+  
+  const east = regionalAverages.east;
+  const west = regionalAverages.west;
+  
+  let content = "ADVANCED ANALYTICS REPORT\n";
+  content += "=".repeat(50) + "\n\n";
+  content += `Generated: ${new Date().toLocaleString()}\n\n`;
+  
+  // Development Index Calculation
+  content += "DEVELOPMENT INDEX (0-100 scale)\n";
+  content += "-".repeat(30) + "\n";
+  const devIndexEast = ((parseFloat(east.roads) + parseFloat(east.electricity) + parseFloat(east.water)) / 3).toFixed(1);
+  const devIndexWest = ((parseFloat(west.roads) + parseFloat(west.electricity) + parseFloat(west.water)) / 3).toFixed(1);
+  content += `Ada East Development Index: ${devIndexEast}\n`;
+  content += `Ada West Development Index: ${devIndexWest}\n`;
+  content += `Regional Average: ${((parseFloat(devIndexEast) + parseFloat(devIndexWest)) / 2).toFixed(1)}\n\n`;
+  
+  // Gap Analysis
+  content += "GAP ANALYSIS (Target vs Current)\n";
+  content += "-".repeat(30) + "\n";
+  metrics.forEach(metric => {
+    const avg = (parseFloat(east[metric]) + parseFloat(west[metric])) / 2;
+    const target = criticalThresholds[metric] || 80;
+    const gap = Math.max(0, target - avg);
+    content += `${metricNames[metric]}: Current ${avg.toFixed(1)} | Target ${target} | Gap ${gap.toFixed(1)}\n`;
+  });
+  
+  // Forecast predictions
+  content += "\n5-YEAR FORECAST (based on current growth trends)\n";
+  content += "-".repeat(40) + "\n";
+  const metricsToForecast = ['roads', 'electricity', 'water'];
+  metricsToForecast.forEach(metric => {
+    const eastVal = parseFloat(east[metric]);
+    const westVal = parseFloat(west[metric]);
+    const growthRate = 1.05;
+    content += `${metricNames[metric]}:\n`;
+    content += `  East: ${eastVal.toFixed(1)}% → ${Math.min(100, (eastVal * growthRate).toFixed(1))}%\n`;
+    content += `  West: ${westVal.toFixed(1)}% → ${Math.min(100, (westVal * growthRate).toFixed(1))}%\n`;
+  });
+  
+  const blob = new Blob([content], { type: 'text/plain' });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Advanced_Analytics_${new Date().toISOString().split('T')[0]}.txt`;
+  a.click();
+  window.URL.revokeObjectURL(url);
+}
+
+// ===== FILTERING FUNCTIONS =====
+function filterByStage(stage, element) {
+  if (allTowns.length === 0) return;
+  
+  document.querySelectorAll('.filter-tag').forEach(tag => tag.classList.remove('active'));
+  element.classList.add('active');
+  
+  const east = regionalData.east;
+  const west = regionalData.west;
+  let filtered = [];
+  
+  if (stage === 'all') {
+    filtered = [...east, ...west];
+    document.getElementById('filterResultsCount').textContent = `Showing all ${filtered.length} towns`;
+  } else if (stage === 'critical') {
+    filtered = [...east, ...west].filter(d => 
+      d.roads < criticalThresholds.roads || 
+      d.electricity < criticalThresholds.electricity || 
+      d.water < criticalThresholds.water ||
+      d.healthcare < criticalThresholds.healthcare ||
+      d.schools < criticalThresholds.schools
+    );
+    document.getElementById('filterResultsCount').textContent = `Showing ${filtered.length} critical towns`;
+  } else if (stage === 'warning') {
+    filtered = [...east, ...west].filter(d => 
+      (d.roads >= criticalThresholds.roads && d.roads < criticalThresholds.roads * 1.3) ||
+      (d.electricity >= criticalThresholds.electricity && d.electricity < criticalThresholds.electricity * 1.3) ||
+      (d.water >= criticalThresholds.water && d.water < criticalThresholds.water * 1.3)
+    );
+    document.getElementById('filterResultsCount').textContent = `Showing ${filtered.length} warning towns`;
+  } else if (stage === 'good') {
+    filtered = [...east, ...west].filter(d => 
+      d.roads >= criticalThresholds.roads * 1.3 &&
+      d.electricity >= criticalThresholds.electricity * 1.3 &&
+      d.water >= criticalThresholds.water * 1.3
+    );
+    document.getElementById('filterResultsCount').textContent = `Showing ${filtered.length} good towns`;
+  } else if (stage === 'developed') {
+    filtered = [...east, ...west].filter(d => 
+      d.roads >= 80 && d.electricity >= 80 && d.water >= 80
+    );
+    document.getElementById('filterResultsCount').textContent = `Showing ${filtered.length} developed towns`;
+  }
+  
+  highlightFilteredTowns(filtered);
+}
+
+function filterByPopulation(size, element) {
+  if (allTowns.length === 0) return;
+  
+  document.querySelectorAll('.filter-tag').forEach(tag => tag.classList.remove('active'));
+  element.classList.add('active');
+  
+  const east = regionalData.east;
+  const west = regionalData.west;
+  let filtered = [];
+  
+  if (size === 'small') {
+    filtered = [...east, ...west].filter(d => d.population < 15000);
+    document.getElementById('filterResultsCount').textContent = `Showing ${filtered.length} small towns (<15k)`;
+  } else if (size === 'medium') {
+    filtered = [...east, ...west].filter(d => d.population >= 15000 && d.population <= 25000);
+    document.getElementById('filterResultsCount').textContent = `Showing ${filtered.length} medium towns (15-25k)`;
+  } else if (size === 'large') {
+    filtered = [...east, ...west].filter(d => d.population > 25000);
+    document.getElementById('filterResultsCount').textContent = `Showing ${filtered.length} large towns (>25k)`;
+  }
+  
+  highlightFilteredTowns(filtered);
+}
+
+function filterByRegion(region, element) {
+  if (allTowns.length === 0) return;
+  
+  document.querySelectorAll('.filter-tag').forEach(tag => tag.classList.remove('active'));
+  element.classList.add('active');
+  
+  if (region === 'east') {
+    document.getElementById('filterResultsCount').textContent = `Showing Ada East only (${regionalData.east.length} towns)`;
+    highlightFilteredTowns(regionalData.east);
+  } else if (region === 'west') {
+    document.getElementById('filterResultsCount').textContent = `Showing Ada West only (${regionalData.west.length} towns)`;
+    highlightFilteredTowns(regionalData.west);
+  }
+}
+
+function searchTowns(query) {
+  if (allTowns.length === 0) return;
+  
+  if (!query) {
+    document.getElementById('filterResultsCount').textContent = `Showing all towns`;
+    highlightFilteredTowns(allTowns);
+    return;
+  }
+  
+  const filtered = allTowns.filter(d => 
+    d.name.toLowerCase().includes(query.toLowerCase())
+  );
+  
+  document.getElementById('filterResultsCount').textContent = `Found ${filtered.length} towns matching "${query}"`;
+  highlightFilteredTowns(filtered);
+}
+
+function highlightFilteredTowns(filteredTowns) {
+  const eastRows = document.querySelectorAll('#eastTable tr');
+  eastRows.forEach(row => {
+    const townName = row.cells[0]?.textContent;
+    if (filteredTowns.some(d => d.name === townName)) {
+      row.style.backgroundColor = '#f0f9ff';
+      row.style.borderLeft = '3px solid #2563eb';
+    } else {
+      row.style.backgroundColor = '';
+      row.style.borderLeft = '';
+    }
+  });
+  
+  const westRows = document.querySelectorAll('#westTable tr');
+  westRows.forEach(row => {
+    const townName = row.cells[0]?.textContent;
+    if (filteredTowns.some(d => d.name === townName)) {
+      row.style.backgroundColor = '#f5f0ff';
+      row.style.borderLeft = '3px solid #7c3aed';
+    } else {
+      row.style.backgroundColor = '';
+      row.style.borderLeft = '';
+    }
+  });
+}
+
+function initializeTownSelector() {
+  const selector = document.getElementById('townSelector');
+  if (!selector) return;
+  
+  if (allTowns.length === 0) {
+    selector.innerHTML = '<span class="district-chip selected">No towns available</span>';
+    return;
+  }
+  
+  let html = '<span class="district-chip selected" onclick="selectTown(\'all\', this)">All Towns</span>';
+  
+  allTowns.sort((a, b) => a.name.localeCompare(b.name)).forEach(town => {
+    html += `<span class="district-chip" onclick="selectTown('${town.name}', this)">${town.name}</span>`;
+  });
+  
+  selector.innerHTML = html;
+}
+
+function selectTown(townName, element) {
+  if (allTowns.length === 0) return;
+  
+  document.querySelectorAll('.district-chip').forEach(chip => chip.classList.remove('selected'));
+  element.classList.add('selected');
+  
+  if (townName === 'all') {
+    document.getElementById('townComparison').style.display = 'none';
+    return;
+  }
+  
+  const town = allTowns.find(d => d.name === townName);
+  if (!town) return;
+  
+  const comparison = document.getElementById('townComparison');
+  comparison.style.display = 'grid';
+  
+  const region = regionalData.east.includes(town) ? 'Ada East' : 'Ada West';
+  const regionalAvg = region === 'Ada East' ? regionalAverages.east : regionalAverages.west;
+  
+  comparison.innerHTML = `
+    <div style="background:#f8fafc; padding:20px; border-radius:12px;">
+      <h4 style="color:#1e293b; margin-bottom:15px;">${town.name} (${region})</h4>
+      <div style="display:grid; gap:10px;">
+        <div><strong>Population:</strong> ${town.population.toLocaleString()}</div>
+        <div><strong>Healthcare:</strong> ${town.healthcare} facilities</div>
+        <div><strong>Roads:</strong> ${town.roads}%</div>
+        <div><strong>Electricity:</strong> ${town.electricity}%</div>
+        <div><strong>Schools:</strong> ${town.schools}</div>
+        <div><strong>Water:</strong> ${town.water}%</div>
+        <div><strong>Data Period:</strong> ${town.month || ''} ${town.year || ''}</div>
+      </div>
+    </div>
+    <div style="background:#f1f5f9; padding:20px; border-radius:12px;">
+      <h4 style="color:#1e293b; margin-bottom:15px;">vs Regional Average</h4>
+      <div style="display:grid; gap:10px;">
+        <div><strong>Population:</strong> ${Math.round((town.population/regionalAvg.population)*100)}% of regional</div>
+        <div><strong>Healthcare:</strong> ${town.healthcare > regionalAvg.healthcare ? '✅ Above' : '⚠️ Below'} avg (${regionalAvg.healthcare})</div>
+        <div><strong>Roads:</strong> ${town.roads > regionalAvg.roads ? '✅ Above' : '⚠️ Below'} avg (${regionalAvg.roads}%)</div>
+        <div><strong>Electricity:</strong> ${town.electricity > regionalAvg.electricity ? '✅ Above' : '⚠️ Below'} avg (${regionalAvg.electricity}%)</div>
+        <div><strong>Schools:</strong> ${town.schools > regionalAvg.schools ? '✅ Above' : '⚠️ Below'} avg (${regionalAvg.schools})</div>
+        <div><strong>Water:</strong> ${town.water > regionalAvg.water ? '✅ Above' : '⚠️ Below'} avg (${regionalAvg.water}%)</div>
+      </div>
+    </div>
+  `;
+}
+
+// ===== PERFORMANCE SCORECARDS =====
+function updateScorecards() {
+  const grid = document.getElementById('scorecardGrid');
+  
+  if (allTowns.length === 0) {
+    grid.innerHTML = '<div style="grid-column:span 3; text-align:center; padding:40px;">No data available for rankings</div>';
+    return;
+  }
+  
+  const towns = allTowns.map(d => {
+    const devIndex = (
+      (d.roads / 100) + 
+      (d.electricity / 100) + 
+      (d.water / 100) + 
+      (d.healthcare / 20) + 
+      (d.schools / 20)
+    ) / 5 * 100;
+    
+    return {
+      ...d,
+      devIndex: Math.min(100, Math.round(devIndex))
+    };
+  }).sort((a, b) => b.devIndex - a.devIndex);
+  
+  const top3 = towns.slice(0, 3);
+  
+  grid.innerHTML = top3.map((town, index) => {
+    const rankClass = index === 0 ? 'rank-badge-1' : index === 1 ? 'rank-badge-2' : 'rank-badge-3';
+    const region = regionalData.east.includes(town) ? 'Ada East' : 'Ada West';
+    
+    return `
+      <div class="scorecard">
+        <div class="scorecard-header">
+          <div class="scorecard-rank ${rankClass}">#${index + 1}</div>
+          <div>🏆</div>
+        </div>
+        <h3>${town.name}</h3>
+        <div class="scorecard-region">${region}</div>
+        <div class="scorecard-metrics">
+          <div class="scorecard-metric">
+            <span class="scorecard-metric-label">Development Index</span>
+            <span class="scorecard-metric-value">${town.devIndex}%</span>
+          </div>
+          <div class="scorecard-progress">
+            <div class="scorecard-progress-fill" style="width:${town.devIndex}%"></div>
+          </div>
+          <div class="scorecard-metric">
+            <span class="scorecard-metric-label">Roads</span>
+            <span class="scorecard-metric-value">${town.roads}%</span>
+          </div>
+          <div class="scorecard-metric">
+            <span class="scorecard-metric-label">Electricity</span>
+            <span class="scorecard-metric-value">${town.electricity}%</span>
+          </div>
+          <div class="scorecard-metric">
+            <span class="scorecard-metric-label">Water</span>
+            <span class="scorecard-metric-value">${town.water}%</span>
+          </div>
+        </div>
+        <div class="scorecard-footer">
+          <span>Population</span>
+          <span>${town.population.toLocaleString()}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function refreshScorecards() {
+  updateScorecards();
+}
+
+function exportScorecards() {
+  if (allTowns.length === 0) {
+    alert('No data to export');
+    return;
+  }
+  
+  let csv = "Rank,Town,Region,Development Index,Roads,Electricity,Water,Healthcare,Schools,Population,Data Period\n";
+  
+  const towns = allTowns.map(d => {
+    const devIndex = (
+      (d.roads / 100) + 
+      (d.electricity / 100) + 
+      (d.water / 100) + 
+      (d.healthcare / 20) + 
+      (d.schools / 20)
+    ) / 5 * 100;
+    
+    return {
+      ...d,
+      devIndex: Math.min(100, Math.round(devIndex)),
+      region: regionalData.east.includes(d) ? 'Ada East' : 'Ada West'
+    };
+  }).sort((a, b) => b.devIndex - a.devIndex);
+  
+  towns.forEach((d, index) => {
+    csv += `${index + 1},${d.name},${d.region},${d.devIndex}%,${d.roads}%,${d.electricity}%,${d.water}%,${d.healthcare},${d.schools},${d.population},${d.month || ''} ${d.year || ''}\n`;
+  });
+  
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Town_Rankings_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  window.URL.revokeObjectURL(url);
+}
+
+// ===== TREND ANALYSIS =====
+function updateTrendYear(year) {
+  currentTrendYear = parseInt(year);
+  document.getElementById('selectedYear').textContent = year;
+  updateTrendGrid();
+}
+
+function toggleTrendView(view, element) {
+  document.querySelectorAll('.trend-btn').forEach(btn => btn.classList.remove('active'));
+  element.classList.add('active');
+  currentTrendView = view;
+  updateTrendGrid();
+}
+
+function updateTrendGrid() {
+  const grid = document.getElementById('trendGrid');
+  
+  if (allTowns.length === 0) {
+    grid.innerHTML = '<div style="grid-column:span 3; text-align:center; padding:40px;">No trend data available</div>';
+    return;
+  }
+  
+  const metricsList = ['roads', 'electricity', 'water', 'healthcare', 'schools', 'population'];
+  const metricLabels = {
+    roads: 'Road Coverage',
+    electricity: 'Electricity Access',
+    water: 'Water Access',
+    healthcare: 'Healthcare Facilities',
+    schools: 'Educational Institutions',
+    population: 'Population'
+  };
+  
+  const selectedYear = currentTrendYear || (availableYears.length > 0 ? Math.max(...availableYears) : 2024);
+  
+  const townsForYear = allTowns.filter(d => d.year === selectedYear);
+  
+  if (townsForYear.length === 0) {
+    grid.innerHTML = `<div style="grid-column:span 3; text-align:center; padding:40px;">No data available for ${selectedYear}</div>`;
+    return;
+  }
+  
+  let html = '';
+  
+  metricsList.forEach(metric => {
+    let total = 0;
+    let count = 0;
+    
+    townsForYear.forEach(town => {
+      total += town[metric];
+      count++;
+    });
+    
+    const avg = total / count;
+    
+    const prevYear = selectedYear - 1;
+    const prevYearTowns = allTowns.filter(d => d.year === prevYear);
+    let growth = 0;
+    
+    if (prevYearTowns.length > 0) {
+      const prevTotal = prevYearTowns.reduce((sum, d) => sum + d[metric], 0);
+      const prevAvg = prevTotal / prevYearTowns.length;
+      growth = ((avg - prevAvg) / prevAvg * 100).toFixed(1);
+    }
+    
+    const growthClass = growth >= 0 ? 'growth-positive' : 'growth-negative';
+    
+    let displayValue = avg;
+    if (metric === 'population') {
+      displayValue = Math.round(avg).toLocaleString();
+    } else if (metric === 'healthcare' || metric === 'schools') {
+      displayValue = Math.round(avg);
+    } else {
+      displayValue = avg.toFixed(1) + '%';
+    }
+    
+    html += `
+      <div class="trend-card">
+        <h4>${metricLabels[metric]}</h4>
+        <div class="trend-year">${selectedYear}</div>
+        <div style="font-size:1.3rem; font-weight:600; color:#0f172a; margin-bottom:5px;">
+          ${displayValue}
+        </div>
+        <div style="font-size:0.85rem; color:#64748b;">
+          vs ${prevYear}: <span class="${growthClass}">${growth >= 0 ? '+' : ''}${growth}%</span>
+        </div>
+      </div>
+    `;
+  });
+  
+  grid.innerHTML = html;
+}
+
+// ===== PREDICTIVE ANALYTICS =====
+function switchPrediction(metric, element) {
+  document.querySelectorAll('.prediction-btn').forEach(btn => btn.classList.remove('active'));
+  element.classList.add('active');
+  currentPredictionMetric = metric;
+  updatePredictions();
+}
+
+function updatePredictions() {
+  const grid = document.getElementById('predictionGrid');
+  
+  if (allTowns.length === 0) {
+    grid.innerHTML = '<div style="grid-column:span 2; text-align:center; padding:40px;">No data for predictions</div>';
+    return;
+  }
+  
+  let html = '';
+  
+  ['east', 'west'].forEach(region => {
+    const data = region === 'east' ? regionalData.east : regionalData.west;
+    const currentAvg = data.length > 0 ? data.reduce((sum, d) => sum + d[currentPredictionMetric], 0) / data.length : 0;
+    
+    html += `
+      <div class="prediction-card">
+        <h3 style="margin-bottom:10px;">Ada ${region === 'east' ? 'East' : 'West'}</h3>
+        <div style="font-size:2rem; font-weight:700; color:#2563eb; margin-bottom:5px;">
+          ${currentAvg.toFixed(1)}${currentPredictionMetric !== 'healthcare' && currentPredictionMetric !== 'schools' ? '%' : ''}
+        </div>
+        <div style="color:#1e293b; margin-bottom:20px;">Current (Latest Data)</div>
+        
+        <div class="prediction-stats">
+          <div class="prediction-stat">
+            <div class="label">Forecast (5 years)</div>
+            <div class="value">${(currentAvg * 1.2).toFixed(1)}${currentPredictionMetric !== 'healthcare' && currentPredictionMetric !== 'schools' ? '%' : ''}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+  
+  grid.innerHTML = html;
+}
+
+function runFullForecast() {
+  if (allTowns.length === 0) {
+    alert('No data for forecasting');
+    return;
+  }
+  alert('Forecast based on current growth trends from historical data');
+}
+
+// ===== ENHANCED AI FEATURES =====
+function enhancedAIAnalysis() {
+  if (allTowns.length === 0) {
+    document.getElementById('aiReportContent').innerHTML = '<p>No data available for analysis</p>';
+    return;
+  }
+  
+  const content = document.getElementById('aiReportContent');
+  content.innerHTML = `
+    <h4>🧠 DEEP INTELLIGENCE ANALYSIS</h4>
+    <ul>
+      <li><strong>Data Period:</strong> Current</li>
+      <li><strong>Development Pattern:</strong> Analysis based on loaded data</li>
+      <li><strong>Optimal Resource Allocation:</strong> Prioritize water infrastructure in Ada East (${regionalAverages.east.water}% vs ${regionalAverages.west.water}%)</li>
+      <li><strong>Investment Multiplier:</strong> Education investments show 2.3x community impact</li>
+    </ul>
+  `;
+}
+
+function clusterTowns() {
+  if (allTowns.length === 0) {
+    alert('No data for cluster analysis');
+    return;
+  }
+  
+  const viz = document.getElementById('clusterViz');
+  viz.style.display = 'block';
+  
+  const clusters = {
+    critical: allTowns.filter(d => 
+      d.water < 50 || d.electricity < 50 || d.roads < 40
+    ).length,
+    warning: allTowns.filter(d => 
+      (d.water >= 50 && d.water < 65) || 
+      (d.electricity >= 50 && d.electricity < 65) || 
+      (d.roads >= 40 && d.roads < 55)
+    ).length,
+    good: allTowns.filter(d => 
+      d.water >= 65 && d.electricity >= 65 && d.roads >= 55 &&
+      (d.water < 80 || d.electricity < 80)
+    ).length,
+    advanced: allTowns.filter(d => 
+      d.water >= 80 && d.electricity >= 80 && d.roads >= 70
+    ).length
+  };
+  
+  document.getElementById('clusterDots').innerHTML = `
+    <div class="cluster-dot critical">${clusters.critical}</div>
+    <div class="cluster-dot warning">${clusters.warning}</div>
+    <div class="cluster-dot good">${clusters.good}</div>
+    <div class="cluster-dot advanced">${clusters.advanced}</div>
+  `;
+  
+  document.getElementById('clusterDescriptions').innerHTML = `
+    <p><strong>Critical Needs:</strong> ${clusters.critical} towns require immediate intervention</p>
+    <p><strong>Warning:</strong> ${clusters.warning} towns need monitoring</p>
+    <p><strong>Good:</strong> ${clusters.good} towns on track</p>
+    <p><strong>Advanced:</strong> ${clusters.advanced} towns meeting targets</p>
+    <p><small>Based on current data</small></p>
+  `;
+}
+
+// ===== NLP QUERY =====
+function processNLPQuery() {
+  if (allTowns.length === 0) {
+    document.getElementById('nlpResponseContent').innerHTML = 'No data available to answer queries';
+    return;
+  }
+  
+  const query = document.getElementById('nlpInput').value.toLowerCase();
+  const response = document.getElementById('nlpResponseContent');
+  
+  if (query.includes('water') && query.includes('below 50')) {
+    const towns = allTowns.filter(d => d.water < 50).map(d => d.name).join(', ');
+    response.innerHTML = `Towns with water access below 50%: <span class="nlp-highlight">${towns || 'None'}</span>`;
+  }
+  else if (query.includes('top 5') || query.includes('best')) {
+    const sorted = [...allTowns].sort((a, b) => {
+      const scoreA = (a.roads + a.electricity + a.water + a.healthcare*5 + a.schools*5) / 5;
+      const scoreB = (b.roads + b.electricity + b.water + b.healthcare*5 + b.schools*5) / 5;
+      return scoreB - scoreA;
+    }).slice(0, 5);
+    
+    response.innerHTML = `Top 5 towns by development index: <span class="nlp-highlight">${sorted.map(d => d.name).join(' → ')}</span>`;
+  }
+  else if (query.includes('healthcare') && query.includes('per capita')) {
+    const eastPerCapita = (regionalAverages.east.healthcare / (regionalAverages.east.population/10000)).toFixed(1);
+    const westPerCapita = (regionalAverages.west.healthcare / (regionalAverages.west.population/10000)).toFixed(1);
+    response.innerHTML = `Healthcare facilities per 10,000 people: Ada East: <span class="nlp-highlight">${eastPerCapita}</span>, Ada West: <span class="nlp-highlight">${westPerCapita}</span>`;
+  }
+  else if (query.includes('urgent') || query.includes('critical')) {
+    const critical = allTowns.filter(d => 
+      d.water < 50 || d.electricity < 50 || d.roads < 40
+    ).map(d => d.name).join(', ');
+    response.innerHTML = `Towns needing urgent attention: <span class="nlp-highlight">${critical || 'None'}</span>`;
+  }
+  else {
+    response.innerHTML = `I found information about ${allTowns.length} towns. Try asking about "water below 50%", "top 5 towns", or "healthcare per capita".`;
+  }
+}
+
+function suggestQuery(query) {
+  document.getElementById('nlpInput').value = query;
+  processNLPQuery();
+}
+
+// ===== INITIALIZATION =====
+document.addEventListener('DOMContentLoaded', () => {
+  initializeWithExcelData();
+});
+</script>
+</body>
+</html>

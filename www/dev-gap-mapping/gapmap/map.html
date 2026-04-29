@@ -1,0 +1,2079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ada Districts | Live Infrastructure Dashboard</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: #f8fafc;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Custom Scrollbar - Unified across the page */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+            transition: all 0.2s;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        /* Firefox scrollbar */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #94a3b8 #f1f5f9;
+        }
+
+        /* Main container with unified scrolling */
+        .app-container {
+            height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Map Container - Takes 60% of screen initially */
+        .map-container {
+            height: 60vh;
+            position: relative;
+            min-height: 400px;
+            width: 100%;
+        }
+
+        #map {
+            height: 100%;
+            width: 100%;
+            background: #f1f5f9;
+        }
+
+        /* Dashboard Panel - Takes remaining height */
+        .dashboard-panel {
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            padding: 16px 24px;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.02);
+        }
+
+        /* Panel Header */
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .panel-title h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #0f172a;
+            letter-spacing: -0.01em;
+        }
+
+        .panel-title h1 i {
+            color: #3b82f6;
+            margin-right: 8px;
+        }
+
+        .live-badge {
+            background: #dcfce7;
+            color: #166534;
+            padding: 4px 10px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .live-badge i {
+            font-size: 8px;
+            color: #22c55e;
+        }
+
+        .panel-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .last-updated {
+            font-size: 13px;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .refresh-btn {
+            background: none;
+            border: 1px solid #e2e8f0;
+            color: #3b82f6;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .refresh-btn:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        /* Stats Cards */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .stat-icon.east {
+            background: #eff6ff;
+            color: #3b82f6;
+        }
+
+        .stat-icon.west {
+            background: #fff7ed;
+            color: #f97316;
+        }
+
+        .stat-icon.total {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+
+        .stat-number {
+            font-size: 22px;
+            font-weight: 600;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+
+        /* Legend */
+        .legend-row {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .color-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 4px;
+        }
+
+        .good-dot { background: #22c55e; }
+        .moderate-dot { background: #eab308; }
+        .poor-dot { background: #ef4444; }
+
+        /* Charts Section */
+        .charts-section {
+            margin: 24px 0;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .charts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .charts-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .charts-header h2 i {
+            color: #3b82f6;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 10px;
+            padding: 16px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .chart-card h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .chart-card h3 i {
+            color: #3b82f6;
+            font-size: 16px;
+        }
+
+        .chart-container {
+            height: 200px;
+            position: relative;
+        }
+
+        /* AI Analysis Section */
+        .ai-analysis-section {
+            margin: 24px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e6f0fa 100%);
+            border-radius: 12px;
+            border: 1px solid #b8d1e6;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ai-analysis-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 150px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.05));
+            pointer-events: none;
+        }
+
+        .ai-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .ai-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ai-header h2 i {
+            color: #3b82f6;
+            background: white;
+            padding: 6px;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .ai-badge {
+            background: #3b82f6;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        .ai-content {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+        }
+
+        .ai-insights {
+            background: white;
+            border-radius: 10px;
+            padding: 16px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .insight-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .insight-item:last-child {
+            border-bottom: none;
+        }
+
+        .insight-icon {
+            width: 32px;
+            height: 32px;
+            background: #eff6ff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #3b82f6;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .insight-text {
+            flex: 1;
+        }
+
+        .insight-title {
+            font-weight: 600;
+            color: #0f172a;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .insight-desc {
+            color: #475569;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .insight-tag {
+            display: inline-block;
+            background: #dcfce7;
+            color: #166534;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 100px;
+            margin-top: 6px;
+        }
+
+        .insight-tag.warning {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .insight-tag.info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .ai-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: 10px;
+            padding: 16px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: #64748b;
+            margin: 8px 0 4px;
+        }
+
+        .metric-trend {
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .trend-up { color: #22c55e; }
+        .trend-down { color: #ef4444; }
+
+        /* Filters and Town Grid */
+        .panel-content {
+            display: flex;
+            gap: 24px;
+            min-height: 200px;
+        }
+
+        /* Filters Sidebar */
+        .filters-sidebar {
+            width: 240px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 16px;
+            flex-shrink: 0;
+        }
+
+        .filter-group {
+            margin-bottom: 20px;
+        }
+
+        .filter-header {
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .district-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .district-check {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #334155;
+        }
+
+        .district-check input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #cbd5e1;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .district-badge {
+            font-size: 11px;
+            font-weight: 500;
+            padding: 2px 8px;
+            border-radius: 100px;
+        }
+
+        .district-badge.east {
+            background: #eff6ff;
+            color: #1e40af;
+        }
+
+        .district-badge.west {
+            background: #fff7ed;
+            color: #9a3412;
+        }
+
+        select, .search-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #0f172a;
+            background: #ffffff;
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+        }
+
+        .clear-filters {
+            width: 100%;
+            padding: 8px;
+            background: none;
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            color: #64748b;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 16px;
+        }
+
+        .clear-filters:hover {
+            border-color: #94a3b8;
+            color: #334155;
+        }
+
+        /* Town Grid */
+        .town-grid-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .grid-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .grid-header h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .town-count {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 4px 10px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .town-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 10px;
+            overflow-y: auto;
+            padding-right: 4px;
+            max-height: 280px;
+        }
+
+        /* Town Card */
+        .town-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .town-card:hover {
+            border-color: #94a3b8;
+            background: #f8fafc;
+        }
+
+        .town-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .town-name {
+            font-weight: 600;
+            color: #0f172a;
+            font-size: 14px;
+        }
+
+        .town-district {
+            font-size: 10px;
+            font-weight: 500;
+            padding: 3px 8px;
+            border-radius: 100px;
+        }
+
+        .town-district.east {
+            background: #eff6ff;
+            color: #1e40af;
+        }
+
+        .town-district.west {
+            background: #fff7ed;
+            color: #9a3412;
+        }
+
+        /* Mini indicators */
+        .indicators-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
+            margin: 12px 0;
+        }
+
+        .indicator-mini {
+            text-align: center;
+            position: relative;
+        }
+
+        .indicator-value {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            margin: 0 auto 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 10px;
+            cursor: help;
+        }
+
+        .indicator-label {
+            font-size: 9px;
+            color: #64748b;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            font-size: 10px;
+            color: #94a3b8;
+        }
+
+        .view-link {
+            color: #3b82f6;
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            max-width: 460px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .close-modal {
+            font-size: 24px;
+            cursor: pointer;
+            color: #94a3b8;
+        }
+
+        .close-modal:hover {
+            color: #475569;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .indicator-detail {
+            margin-bottom: 16px;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .detail-name {
+            font-weight: 500;
+            color: #334155;
+        }
+
+        .detail-value {
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 100px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 100px;
+            transition: width 0.3s;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .modal-footer p {
+            margin: 4px 0;
+        }
+
+        .modal-footer i {
+            width: 16px;
+            color: #94a3b8;
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100px;
+            grid-column: 1/-1;
+        }
+
+        .spinner {
+            width: 28px;
+            height: 28px;
+            border: 3px solid #f1f5f9;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Pulse animation for green markers */
+        @keyframes pulse {
+            0% {
+                r: 10;
+                stroke-width: 2.5;
+            }
+            50% {
+                r: 12;
+                stroke-width: 3;
+            }
+            100% {
+                r: 10;
+                stroke-width: 2.5;
+            }
+        }
+
+        /* Make sure markers are visible */
+        .leaflet-marker-icon {
+            z-index: 1000 !important;
+        }
+
+        .leaflet-interactive {
+            transition: all 0.2s ease;
+        }
+
+        .leaflet-interactive:hover {
+            stroke-width: 4 !important;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .charts-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .ai-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .panel-content {
+                flex-direction: column;
+            }
+            .filters-sidebar {
+                width: 100%;
+            }
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="map-container">
+            <div id="map"></div>
+        </div>
+
+        <div class="dashboard-panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <h1>
+                        <i class="fas fa-map-marked-alt"></i>
+                        Ada Districts Infrastructure Monitor
+                    </h1>
+                    <span class="live-badge">
+                        <i class="fas fa-circle"></i> LIVE DATA
+                    </span>
+                </div>
+                <div class="panel-controls">
+                    <div class="last-updated" id="lastUpdated">
+                        <i class="far fa-clock"></i>
+                        Loading...
+                    </div>
+                    <button class="refresh-btn" onclick="refreshData()">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-icon total">
+                        <i class="fas fa-map-pin"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-label">Total Towns with Data</div>
+                        <div class="stat-number" id="totalTowns">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon east">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-label">Ada East</div>
+                        <div class="stat-number" id="eastCount">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon west">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-label">Ada West</div>
+                        <div class="stat-number" id="westCount">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon total">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-label">Avg. Score</div>
+                        <div class="stat-number" id="avgScore">0.0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="legend-row">
+                <div class="legend-item">
+                    <div class="color-dot good-dot"></div>
+                    <span>Good (4.0 - 5.0)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="color-dot moderate-dot"></div>
+                    <span>Moderate (2.5 - 3.9)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="color-dot poor-dot"></div>
+                    <span>Poor (1.0 - 2.4)</span>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <div class="charts-header">
+                    <h2>
+                        <i class="fas fa-chart-pie"></i>
+                        Infrastructure Analytics
+                    </h2>
+                    <span class="live-badge" style="background: #dbeafe; color: #1e40af;">
+                        <i class="fas fa-chart-line"></i> REAL-TIME
+                    </span>
+                </div>
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>
+                            <i class="fas fa-chart-pie"></i>
+                            District Distribution
+                        </h3>
+                        <div class="chart-container">
+                            <canvas id="districtPieChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>
+                            <i class="fas fa-chart-bar"></i>
+                            Infrastructure Scores
+                        </h3>
+                        <div class="chart-container">
+                            <canvas id="indicatorBarChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>
+                            <i class="fas fa-chart-line"></i>
+                            Status Distribution
+                        </h3>
+                        <div class="chart-container">
+                            <canvas id="statusPieChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Analysis Section -->
+            <div class="ai-analysis-section">
+                <div class="ai-header">
+                    <h2>
+                        <i class="fas fa-robot"></i>
+                        AI-Powered Infrastructure Insights
+                    </h2>
+                    <span class="ai-badge">LIVE ANALYSIS</span>
+                </div>
+                <div class="ai-content">
+                    <div class="ai-insights" id="aiInsights">
+                        <!-- AI insights will be dynamically populated -->
+                        <div class="insight-item">
+                            <div class="insight-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="insight-text">
+                                <div class="insight-title">Analyzing data...</div>
+                                <div class="insight-desc">Calculating infrastructure metrics</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ai-metrics" id="aiMetrics">
+                        <div class="metric-card">
+                            <div class="metric-value" id="aiPriorityScore">-</div>
+                            <div class="metric-label">Priority Score</div>
+                            <div class="metric-trend" id="aiPriorityTrend"></div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value" id="aiCoverage">-</div>
+                            <div class="metric-label">Coverage Index</div>
+                            <div class="metric-trend" id="aiCoverageTrend"></div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value" id="aiGap">-</div>
+                            <div class="metric-label">East-West Gap</div>
+                            <div class="metric-trend" id="aiGapTrend"></div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value" id="aiRecommendations">-</div>
+                            <div class="metric-label">Recommendations</div>
+                            <div class="metric-trend" id="aiRecommendationsTrend"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-content">
+                <div class="filters-sidebar">
+                    <div class="filter-group">
+                        <div class="filter-header">
+                            <i class="fas fa-filter"></i>
+                            District
+                        </div>
+                        <div class="district-options">
+                            <label class="district-check">
+                                <input type="checkbox" id="filterEast" checked onchange="filterTowns()">
+                                <span>Ada East</span>
+                                <span class="district-badge east">East</span>
+                            </label>
+                            <label class="district-check">
+                                <input type="checkbox" id="filterWest" checked onchange="filterTowns()">
+                                <span>Ada West</span>
+                                <span class="district-badge west">West</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <div class="filter-header">
+                            <i class="fas fa-chart-line"></i>
+                            Status
+                        </div>
+                        <select id="statusFilter" onchange="filterTowns()">
+                            <option value="all">All Statuses</option>
+                            <option value="good">Good Only</option>
+                            <option value="moderate">Moderate Only</option>
+                            <option value="poor">Poor Only</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <div class="filter-header">
+                            <i class="fas fa-search"></i>
+                            Search
+                        </div>
+                        <input type="text" id="searchInput" class="search-input" placeholder="Town name..." onkeyup="filterTowns()">
+                    </div>
+
+                    <button class="clear-filters" onclick="resetFilters()">
+                        <i class="fas fa-times"></i> Clear All Filters
+                    </button>
+                </div>
+
+                <div class="town-grid-container">
+                    <div class="grid-header">
+                        <h3><i class="fas fa-building"></i> Towns with Data</h3>
+                        <span class="town-count" id="townCount">0</span>
+                    </div>
+                    <div class="town-grid" id="townGrid">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="townModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTownName">Town Name</h2>
+                <span class="close-modal" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div style="margin-bottom: 20px;">
+                    <span id="modalDistrict" class="town-district"></span>
+                </div>
+                <div id="modalIndicators"></div>
+            </div>
+            <div class="modal-footer">
+                <p><i class="fas fa-calendar"></i> Last Updated: <span id="modalTimestamp"></span></p>
+                <p><i class="fas fa-user"></i> Reported by: <span id="modalReporter">Field Officer</span></p>
+                <p><i class="fas fa-comment"></i> Notes: <span id="modalNotes">No additional notes</span></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        // =============================================
+        // CONFIGURATION - YOUR LIVE DATA URL
+        // =============================================
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwrVUe1KUSd_dtsZk0MJ1WQ-M87KNAz0IwOZuXi03dhGmy8GuWW76X9fQUp0O7pSXq1/exec';
+        
+        // NO HARDCODED COORDINATES! They will be generated dynamically
+        
+        // District boundary definitions - EXPANDED FOR BETTER SPACING
+        const DISTRICT_BOUNDARIES = {
+            'Ada East': {
+                lat: { min: 5.72, max: 5.88 }, // Expanded vertically
+                lng: { min: 0.56, max: 0.66 }  // Expanded horizontally
+            },
+            'Ada West': {
+                lat: { min: 5.72, max: 5.88 }, // Expanded vertically
+                lng: { min: 0.66, max: 0.76 }  // Expanded horizontally
+            }
+        };
+
+        // Global variables
+        let map;
+        let markers = [];
+        let allTowns = [];
+        let townsWithData = [];
+        let filteredTowns = [];
+        
+        // Chart instances
+        let districtPieChart, indicatorBarChart, statusPieChart;
+
+        // =============================================
+        // DYNAMIC COORDINATE GENERATION - IMPROVED SPACING
+        // =============================================
+        function generateCoordinate(townName, district, existingTowns) {
+            // Get boundaries for this district
+            const bounds = DISTRICT_BOUNDARIES[district];
+            if (!bounds) {
+                console.warn(`Unknown district: ${district}, using default`);
+                return { lat: 5.795, lng: 0.655 };
+            }
+            
+            // Count how many towns already exist in this district
+            const townsInDistrict = existingTowns.filter(t => t.district === district);
+            
+            // Use the town name to create a consistent hash
+            let hash = 0;
+            for (let i = 0; i < townName.length; i++) {
+                hash = ((hash << 5) - hash) + townName.charCodeAt(i);
+                hash = hash & hash;
+            }
+            hash = Math.abs(hash);
+            
+            // Calculate total expected towns (current + padding for future)
+            const totalExpected = Math.max(25, townsInDistrict.length + 15);
+            
+            // Calculate grid dimensions - 5 columns for good horizontal spread
+            const cols = 5;
+            const rows = Math.ceil(totalExpected / cols);
+            
+            // Find this town's index in the district
+            const townIndex = townsInDistrict.findIndex(t => t.townName === townName);
+            const index = townIndex >= 0 ? townIndex : townsInDistrict.length;
+            
+            // Calculate grid position
+            const row = Math.floor(index / cols);
+            const col = index % cols;
+            
+            // Calculate spacing within district bounds
+            const latRange = bounds.lat.max - bounds.lat.min;
+            const lngRange = bounds.lng.max - bounds.lng.min;
+            
+            // Add padding from edges (15% margin for better edge visibility)
+            const latPadding = latRange * 0.15;
+            const lngPadding = lngRange * 0.15;
+            
+            const usableLatRange = latRange - (2 * latPadding);
+            const usableLngRange = lngRange - (2 * lngPadding);
+            
+            // Calculate base position in grid with even spacing
+            let lat = bounds.lat.min + latPadding + (row / Math.max(1, rows - 1)) * usableLatRange;
+            let lng = bounds.lng.min + lngPadding + (col / Math.max(1, cols - 1)) * usableLngRange;
+            
+            // Add small random offset based on town name for natural look
+            // but keep it small enough to maintain grid pattern
+            const randomLat = ((hash % 200) / 10000) * 0.02; // Tiny offset
+            const randomLng = (((hash >> 8) % 200) / 10000) * 0.02;
+            
+            lat = Math.min(bounds.lat.max - 0.02, Math.max(bounds.lat.min + 0.02, lat + randomLat));
+            lng = Math.min(bounds.lng.max - 0.02, Math.max(bounds.lng.min + 0.02, lng + randomLng));
+            
+            return { lat, lng };
+        }
+
+        // Helper function to get status and color based on value
+        function getIndicatorStatus(value) {
+            if (value >= 4) return { status: 'good', color: '#22c55e' };
+            if (value >= 2.5) return { status: 'moderate', color: '#eab308' };
+            if (value > 0) return { status: 'poor', color: '#ef4444' };
+            return { status: 'no-data', color: '#94a3b8' };
+        }
+
+        // Initialize map
+        function initMap() {
+            map = L.map('map', {
+                zoomControl: false
+            }).setView([5.80, 0.66], 10);
+            
+            L.control.zoom({
+                position: 'bottomright'
+            }).addTo(map);
+            
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+                subdomains: 'abcd',
+                maxZoom: 19
+            }).addTo(map);
+
+            // District boundaries
+            L.rectangle([
+                [DISTRICT_BOUNDARIES['Ada East'].lat.min, DISTRICT_BOUNDARIES['Ada East'].lng.min],
+                [DISTRICT_BOUNDARIES['Ada East'].lat.max, DISTRICT_BOUNDARIES['Ada East'].lng.max]
+            ], {
+                color: "#3b82f6",
+                weight: 1.5,
+                fillOpacity: 0.02,
+                dashArray: '4, 4'
+            }).addTo(map).bindTooltip("Ada East");
+
+            L.rectangle([
+                [DISTRICT_BOUNDARIES['Ada West'].lat.min, DISTRICT_BOUNDARIES['Ada West'].lng.min],
+                [DISTRICT_BOUNDARIES['Ada West'].lat.max, DISTRICT_BOUNDARIES['Ada West'].lng.max]
+            ], {
+                color: "#f97316",
+                weight: 1.5,
+                fillOpacity: 0.02,
+                dashArray: '4, 4'
+            }).addTo(map).bindTooltip("Ada West");
+
+            L.control.scale({ 
+                imperial: false,
+                position: 'bottomleft'
+            }).addTo(map);
+        }
+
+        // Initialize charts
+        function initCharts() {
+            const ctx1 = document.getElementById('districtPieChart').getContext('2d');
+            const ctx2 = document.getElementById('indicatorBarChart').getContext('2d');
+            const ctx3 = document.getElementById('statusPieChart').getContext('2d');
+
+            // District Distribution Pie Chart
+            districtPieChart = new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Ada East', 'Ada West'],
+                    datasets: [{
+                        data: [0, 0],
+                        backgroundColor: ['#3b82f6', '#f97316'],
+                        borderWidth: 0,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: true }
+                    }
+                }
+            });
+
+            // Infrastructure Scores Bar Chart
+            indicatorBarChart = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: ['Healthcare', 'Education', 'Water', 'Electricity', 'Roads'],
+                    datasets: [{
+                        label: 'Average Score (1-5)',
+                        data: [0, 0, 0, 0, 0],
+                        backgroundColor: ['#3b82f6', '#8b5cf6', '#06b6d4', '#eab308', '#ef4444'],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 5,
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // Status Distribution Pie Chart
+            statusPieChart = new Chart(ctx3, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Good', 'Moderate', 'Poor'],
+                    datasets: [{
+                        data: [0, 0, 0],
+                        backgroundColor: ['#22c55e', '#eab308', '#ef4444'],
+                        borderWidth: 0,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: true }
+                    }
+                }
+            });
+        }
+
+        // Update charts with real data
+        function updateCharts() {
+            if (!districtPieChart || !indicatorBarChart || !statusPieChart) return;
+
+            // District distribution (only towns with data)
+            const eastCount = townsWithData.filter(t => t.district === 'Ada East').length;
+            const westCount = townsWithData.filter(t => t.district === 'Ada West').length;
+            
+            districtPieChart.data.datasets[0].data = [eastCount, westCount];
+            districtPieChart.update();
+
+            // Infrastructure scores
+            if (townsWithData.length > 0) {
+                const healthcareAvg = townsWithData.reduce((sum, t) => sum + t.indicators.healthcare.value, 0) / townsWithData.length;
+                const educationAvg = townsWithData.reduce((sum, t) => sum + t.indicators.education.value, 0) / townsWithData.length;
+                const waterAvg = townsWithData.reduce((sum, t) => sum + t.indicators.water.value, 0) / townsWithData.length;
+                const electricityAvg = townsWithData.reduce((sum, t) => sum + t.indicators.electricity.value, 0) / townsWithData.length;
+                const roadsAvg = townsWithData.reduce((sum, t) => sum + t.indicators.roads.value, 0) / townsWithData.length;
+
+                indicatorBarChart.data.datasets[0].data = [
+                    healthcareAvg.toFixed(1),
+                    educationAvg.toFixed(1),
+                    waterAvg.toFixed(1),
+                    electricityAvg.toFixed(1),
+                    roadsAvg.toFixed(1)
+                ];
+                indicatorBarChart.update();
+
+                // Status distribution
+                const good = townsWithData.filter(t => calculateAverageStatus(t.indicators) >= 4).length;
+                const moderate = townsWithData.filter(t => {
+                    const avg = calculateAverageStatus(t.indicators);
+                    return avg >= 2.5 && avg < 4;
+                }).length;
+                const poor = townsWithData.filter(t => calculateAverageStatus(t.indicators) < 2.5).length;
+
+                statusPieChart.data.datasets[0].data = [good, moderate, poor];
+                statusPieChart.update();
+            }
+        }
+
+        // Generate AI insights based on real data
+        function updateAIAnalysis() {
+            if (townsWithData.length === 0) return;
+
+            // Calculate metrics
+            const eastTowns = townsWithData.filter(t => t.district === 'Ada East');
+            const westTowns = townsWithData.filter(t => t.district === 'Ada West');
+            
+            const eastAvg = eastTowns.length > 0 ? 
+                eastTowns.reduce((sum, t) => sum + calculateAverageStatus(t.indicators), 0) / eastTowns.length : 0;
+            const westAvg = westTowns.length > 0 ? 
+                westTowns.reduce((sum, t) => sum + calculateAverageStatus(t.indicators), 0) / westTowns.length : 0;
+            
+            const gap = Math.abs(eastAvg - westAvg).toFixed(1);
+            const priorityScore = ((5 - (eastAvg + westAvg) / 2) * 20).toFixed(0);
+            
+            // Calculate coverage index
+            const coverage = (townsWithData.reduce((sum, t) => {
+                const avg = calculateAverageStatus(t.indicators);
+                return sum + (avg / 5);
+            }, 0) / townsWithData.length * 100).toFixed(0);
+
+            // Update metric cards
+            document.getElementById('aiPriorityScore').textContent = priorityScore;
+            document.getElementById('aiCoverage').textContent = coverage + '%';
+            document.getElementById('aiGap').textContent = gap;
+            
+            const recommendations = eastAvg > westAvg ? westTowns.length : eastTowns.length;
+            document.getElementById('aiRecommendations').textContent = recommendations;
+
+            // Add trends
+            document.getElementById('aiPriorityTrend').innerHTML = eastAvg > westAvg ? 
+                '<i class="fas fa-arrow-up trend-up"></i> East leads' : 
+                '<i class="fas fa-arrow-down trend-down"></i> West leads';
+            
+            document.getElementById('aiCoverageTrend').innerHTML = coverage > 60 ?
+                '<i class="fas fa-arrow-up trend-up"></i> Above target' :
+                '<i class="fas fa-arrow-down trend-down"></i> Below target';
+
+            // Generate insights
+            const insights = [];
+            
+            // Find weakest and strongest sectors
+            const sectors = ['healthcare', 'education', 'water', 'electricity', 'roads'];
+            const sectorAverages = sectors.map(s => ({
+                name: s,
+                value: townsWithData.reduce((sum, t) => sum + t.indicators[s].value, 0) / townsWithData.length
+            }));
+            
+            const weakest = sectorAverages.reduce((min, s) => s.value < min.value ? s : min);
+            const strongest = sectorAverages.reduce((max, s) => s.value > max.value ? s : max);
+
+            insights.push({
+                icon: 'fa-exclamation-triangle',
+                title: `Priority: ${weakest.name.charAt(0).toUpperCase() + weakest.name.slice(1)} Infrastructure`,
+                desc: `Average score of ${weakest.value.toFixed(1)}/5 requires immediate attention`,
+                tag: 'HIGH PRIORITY',
+                tagClass: 'warning'
+            });
+
+            insights.push({
+                icon: 'fa-star',
+                title: `Strong Performance in ${strongest.name.charAt(0).toUpperCase() + strongest.name.slice(1)}`,
+                desc: `Achieving ${strongest.value.toFixed(1)}/5 - above district average`,
+                tag: 'STRENGTH',
+                tagClass: ''
+            });
+
+            if (gap > 1) {
+                insights.push({
+                    icon: 'fa-chart-simple',
+                    title: 'Significant East-West Disparity',
+                    desc: `${eastAvg > westAvg ? 'Ada East' : 'Ada West'} leads by ${gap} points`,
+                    tag: 'DISPARITY',
+                    tagClass: 'info'
+                });
+            }
+
+            // Find towns needing attention
+            const poorTowns = townsWithData.filter(t => calculateAverageStatus(t.indicators) < 2.5);
+            if (poorTowns.length > 0) {
+                insights.push({
+                    icon: 'fa-triangle-exclamation',
+                    title: `${poorTowns.length} Town${poorTowns.length > 1 ? 's' : ''} in Critical Condition`,
+                    desc: poorTowns.slice(0, 3).map(t => t.townName).join(', ') + (poorTowns.length > 3 ? ` and ${poorTowns.length - 3} more` : ''),
+                    tag: 'CRITICAL',
+                    tagClass: 'warning'
+                });
+            }
+
+            // Render insights
+            const insightsHtml = insights.map(insight => `
+                <div class="insight-item">
+                    <div class="insight-icon">
+                        <i class="fas ${insight.icon}"></i>
+                    </div>
+                    <div class="insight-text">
+                        <div class="insight-title">${insight.title}</div>
+                        <div class="insight-desc">${insight.desc}</div>
+                        <span class="insight-tag ${insight.tagClass}">${insight.tag}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('aiInsights').innerHTML = insightsHtml;
+        }
+
+        // Fetch data from Google Sheets
+        async function fetchTownData() {
+            try {
+                document.getElementById('townGrid').innerHTML = `
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                `;
+
+                // Add cache-busting
+                const url = GOOGLE_SCRIPT_URL + '?t=' + new Date().getTime();
+                
+                const response = await fetch(url, {
+                    method: 'GET',
+                    mode: 'cors',
+                    headers: { 'Accept': 'application/json' }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('✅ Raw data from sheets:', data);
+                
+                // Check if we got an error from the script
+                if (data.error) {
+                    throw new Error(data.message || 'Error from script');
+                }
+                
+                // Check if we got actual data
+                if (!data || data.length === 0) {
+                    throw new Error('No data received from sheets');
+                }
+                
+                // First pass: Create town objects without coordinates
+                const tempTowns = data.map(town => {
+                    // Extract values
+                    const healthcareVal = parseFloat(town.healthcare) || 0;
+                    const educationVal = parseFloat(town.education) || 0;
+                    const waterVal = parseFloat(town.water) || 0;
+                    const electricityVal = parseFloat(town.electricity) || 0;
+                    const roadsVal = parseFloat(town.roads) || 0;
+                    
+                    // Get original percentages if available
+                    const electricityPercent = town.electricityPercent || Math.round(electricityVal * 20);
+                    const roadsPercent = town.roadsPercent || Math.round(roadsVal * 20);
+                    
+                    // Build indicators object
+                    const indicators = {
+                        healthcare: {
+                            value: healthcareVal,
+                            ...getIndicatorStatus(healthcareVal)
+                        },
+                        education: {
+                            value: educationVal,
+                            ...getIndicatorStatus(educationVal)
+                        },
+                        water: {
+                            value: waterVal,
+                            ...getIndicatorStatus(waterVal)
+                        },
+                        electricity: {
+                            value: electricityVal,
+                            ...getIndicatorStatus(electricityVal),
+                            percent: electricityPercent
+                        },
+                        roads: {
+                            value: roadsVal,
+                            ...getIndicatorStatus(roadsVal),
+                            percent: roadsPercent
+                        }
+                    };
+                    
+                    return {
+                        townName: town.townName || 'Unknown',
+                        district: town.district || 'Ada East',
+                        timestamp: town.timestamp || new Date().toISOString(),
+                        indicators: indicators,
+                        electricityPercent: electricityPercent,
+                        roadsPercent: roadsPercent,
+                        reporter: town.reporter || 'Field Officer',
+                        notes: town.notes || ''
+                    };
+                });
+
+                // Second pass: Generate coordinates for all towns
+                allTowns = tempTowns.map(town => {
+                    const coordinates = generateCoordinate(town.townName, town.district, tempTowns);
+                    return {
+                        ...town,
+                        coordinates: coordinates
+                    };
+                });
+
+                console.log('✅ Processed towns with generated coordinates:', allTowns.length);
+                
+                // Filter to ONLY show towns that have at least ONE indicator with data
+                townsWithData = allTowns.filter(town => {
+                    const hasAnyValue = (
+                        town.indicators.healthcare.value > 0 ||
+                        town.indicators.education.value > 0 ||
+                        town.indicators.water.value > 0 ||
+                        town.indicators.electricity.value > 0 ||
+                        town.indicators.roads.value > 0
+                    );
+                    
+                    return hasAnyValue;
+                });
+                
+                // Log results
+                console.log('✅ Towns WITH data (will be displayed):', townsWithData.length);
+                console.log('📋 Displayed towns:', townsWithData.map(t => ({
+                    name: t.townName,
+                    district: t.district,
+                    coordinates: t.coordinates,
+                    healthcare: t.indicators.healthcare.value,
+                    education: t.indicators.education.value,
+                    water: t.indicators.water.value,
+                    electricity: t.indicators.electricity.value,
+                    roads: t.indicators.roads.value
+                })));
+                
+                const townsWithNoData = allTowns.filter(t => !townsWithData.includes(t));
+                if (townsWithNoData.length > 0) {
+                    console.log('❌ Towns WITHOUT data (will be HIDDEN):', townsWithNoData.map(t => t.townName));
+                }
+                
+                updateLastUpdated();
+                updateStatistics();
+                filterTowns();
+                updateCharts();
+                updateAIAnalysis();
+                
+            } catch (error) {
+                console.error('❌ Error fetching data:', error);
+                
+                document.getElementById('townGrid').innerHTML = `
+                    <div style="text-align: center; padding: 32px; color: #ef4444; grid-column: 1/-1;">
+                        <i class="fas fa-exclamation-circle" style="font-size: 32px; margin-bottom: 12px;"></i>
+                        <p style="font-size: 14px; font-weight: 600;">Failed to load data from Google Sheets</p>
+                        <p style="font-size: 12px; margin-top: 8px; color: #64748b;">${error.message}</p>
+                        <button onclick="fetchTownData()" style="margin-top: 16px; padding: 8px 16px; background: #3b82f6; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                            <i class="fas fa-sync-alt"></i> Retry
+                        </button>
+                    </div>
+                `;
+                
+                allTowns = [];
+                townsWithData = [];
+                filteredTowns = [];
+                updateStatistics();
+                document.getElementById('townCount').textContent = '0';
+            }
+        }
+
+        function updateLastUpdated() {
+            const now = new Date();
+            document.getElementById('lastUpdated').innerHTML = `
+                <i class="far fa-clock"></i>
+                ${now.toLocaleTimeString()} · ${now.toLocaleDateString()}
+            `;
+        }
+
+        function updateStatistics() {
+            const eastTowns = townsWithData.filter(t => t.district === 'Ada East').length;
+            const westTowns = townsWithData.filter(t => t.district === 'Ada West').length;
+            const total = townsWithData.length;
+            
+            // Calculate average score
+            let totalScore = 0;
+            let townCount = 0;
+            
+            townsWithData.forEach(town => {
+                const values = Object.values(town.indicators).map(i => i.value);
+                if (values.length > 0) {
+                    totalScore += values.reduce((a, b) => a + b, 0) / values.length;
+                    townCount++;
+                }
+            });
+            
+            const avgScore = townCount > 0 ? (totalScore / townCount).toFixed(1) : '0.0';
+            
+            document.getElementById('totalTowns').textContent = total;
+            document.getElementById('eastCount').textContent = eastTowns;
+            document.getElementById('westCount').textContent = westTowns;
+            document.getElementById('avgScore').textContent = avgScore;
+        }
+
+        function filterTowns() {
+            const showEast = document.getElementById('filterEast').checked;
+            const showWest = document.getElementById('filterWest').checked;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+
+            filteredTowns = townsWithData.filter(town => {
+                // District filter
+                if (town.district === 'Ada East' && !showEast) return false;
+                if (town.district === 'Ada West' && !showWest) return false;
+
+                // Status filter
+                if (statusFilter !== 'all') {
+                    const avgStatus = calculateAverageStatus(town.indicators);
+                    let townStatus;
+                    if (avgStatus >= 4) {
+                        townStatus = 'good';
+                    } else if (avgStatus >= 2.5) {
+                        townStatus = 'moderate';
+                    } else {
+                        townStatus = 'poor';
+                    }
+                    if (townStatus !== statusFilter) return false;
+                }
+
+                // Search filter
+                if (searchTerm && !town.townName.toLowerCase().includes(searchTerm)) {
+                    return false;
+                }
+
+                return true;
+            });
+
+            console.log('Filtered towns:', filteredTowns.length);
+            
+            displayTownGrid();
+            updateMapMarkers();
+            document.getElementById('townCount').textContent = filteredTowns.length;
+        }
+
+        function calculateAverageStatus(indicators) {
+            const values = Object.values(indicators).map(i => i.value);
+            const validValues = values.filter(v => v > 0);
+            if (validValues.length === 0) return 0;
+            return validValues.reduce((a, b) => a + b, 0) / validValues.length;
+        }
+
+        function displayTownGrid() {
+            const gridElement = document.getElementById('townGrid');
+            
+            if (filteredTowns.length === 0) {
+                gridElement.innerHTML = `
+                    <div style="text-align: center; padding: 48px; color: #94a3b8; grid-column: 1/-1;">
+                        <i class="fas fa-search" style="font-size: 32px; margin-bottom: 12px; opacity: 0.5;"></i>
+                        <p style="font-size: 13px;">No towns match your filters</p>
+                        <button onclick="resetFilters()" style="margin-top: 12px; padding: 6px 12px; background: #3b82f6; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                            Clear Filters
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            gridElement.innerHTML = filteredTowns.map(town => createTownCard(town)).join('');
+        }
+
+        function createTownCard(town) {
+            const timestamp = town.timestamp ? new Date(town.timestamp).toLocaleDateString() : 'N/A';
+            
+            return `
+                <div class="town-card" onclick="focusOnTown('${town.townName}')" ondblclick="showTownDetails('${town.townName}')">
+                    <div class="town-card-header">
+                        <span class="town-name">${town.townName}</span>
+                        <span class="town-district ${town.district === 'Ada East' ? 'east' : 'west'}">
+                            ${town.district === 'Ada East' ? 'East' : 'West'}
+                        </span>
+                    </div>
+                    
+                    <div class="indicators-grid">
+                        <!-- Healthcare -->
+                        <div class="indicator-mini" title="Healthcare: ${town.indicators.healthcare.value > 0 ? town.indicators.healthcare.value.toFixed(1) + '/5' : 'No data'}">
+                            <div class="indicator-value" style="background: ${town.indicators.healthcare.value > 0 ? town.indicators.healthcare.color : '#94a3b8'}">
+                                ${town.indicators.healthcare.value > 0 ? town.indicators.healthcare.value.toFixed(1) : '0'}
+                            </div>
+                            <div class="indicator-label">HLTH</div>
+                        </div>
+                        
+                        <!-- Education -->
+                        <div class="indicator-mini" title="Education: ${town.indicators.education.value > 0 ? town.indicators.education.value.toFixed(1) + '/5' : 'No data'}">
+                            <div class="indicator-value" style="background: ${town.indicators.education.value > 0 ? town.indicators.education.color : '#94a3b8'}">
+                                ${town.indicators.education.value > 0 ? town.indicators.education.value.toFixed(1) : '0'}
+                            </div>
+                            <div class="indicator-label">EDU</div>
+                        </div>
+                        
+                        <!-- Water -->
+                        <div class="indicator-mini" title="Water: ${town.indicators.water.value > 0 ? town.indicators.water.value.toFixed(1) + '/5' : 'No data'}">
+                            <div class="indicator-value" style="background: ${town.indicators.water.value > 0 ? town.indicators.water.color : '#94a3b8'}">
+                                ${town.indicators.water.value > 0 ? town.indicators.water.value.toFixed(1) : '0'}
+                            </div>
+                            <div class="indicator-label">WTR</div>
+                        </div>
+                        
+                        <!-- Electricity -->
+                        <div class="indicator-mini" title="Electricity: ${town.electricityPercent}% coverage">
+                            <div class="indicator-value" style="background: ${town.indicators.electricity.value > 0 ? town.indicators.electricity.color : '#94a3b8'}">
+                                ${town.indicators.electricity.value > 0 ? town.indicators.electricity.value.toFixed(1) : '0'}
+                            </div>
+                            <div class="indicator-label">ELEC</div>
+                        </div>
+                        
+                        <!-- Roads -->
+                        <div class="indicator-mini" title="Roads: ${town.roadsPercent}% coverage">
+                            <div class="indicator-value" style="background: ${town.indicators.roads.value > 0 ? town.indicators.roads.color : '#94a3b8'}">
+                                ${town.indicators.roads.value > 0 ? town.indicators.roads.value.toFixed(1) : '0'}
+                            </div>
+                            <div class="indicator-label">ROAD</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer">
+                        <span><i class="far fa-calendar"></i> ${timestamp}</span>
+                        <span class="view-link">Details →</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateMapMarkers() {
+            // Clear existing markers
+            markers.forEach(marker => map.removeLayer(marker));
+            markers = [];
+
+            console.log('Updating markers for', filteredTowns.length, 'towns');
+
+            // Sort markers so green ones are added LAST (appear on top)
+            const sortedTowns = [...filteredTowns].sort((a, b) => {
+                const aAvg = calculateAverageStatus(a.indicators);
+                const bAvg = calculateAverageStatus(b.indicators);
+                
+                // Put green markers last so they render on top
+                if (aAvg >= 4 && bAvg < 4) return 1;
+                if (aAvg < 4 && bAvg >= 4) return -1;
+                return 0;
+            });
+
+            sortedTowns.forEach(town => {
+                if (town.coordinates) {
+                    const avgValue = calculateAverageStatus(town.indicators);
+                    
+                    // Determine marker style based on status
+                    let color, radius, borderColor;
+                    if (avgValue >= 4) {
+                        color = '#22c55e'; // Bright green for good
+                        radius = 10;
+                        borderColor = '#15803d';
+                    } else if (avgValue >= 2.5) {
+                        color = '#eab308'; // Yellow/amber for moderate
+                        radius = 9;
+                        borderColor = '#854d0e';
+                    } else {
+                        color = '#ef4444'; // Red for poor
+                        radius = 8;
+                        borderColor = '#991b1b';
+                    }
+                    
+                    const marker = L.circleMarker([town.coordinates.lat, town.coordinates.lng], {
+                        radius: radius,
+                        fillColor: color,
+                        color: borderColor,
+                        weight: 2.5,
+                        opacity: 1,
+                        fillOpacity: 0.9
+                    }).addTo(map);
+
+                    // Add pulse effect to green markers
+                    if (avgValue >= 4) {
+                        marker.getElement().style.animation = 'pulse 2s infinite';
+                    }
+
+                    const popupContent = `
+                        <div class="map-popup">
+                            <h4>${town.townName}</h4>
+                            <p style="margin: 4px 0; color: #64748b;">${town.district}</p>
+                            <hr style="margin: 6px 0; border: none; border-top: 1px solid #e2e8f0;">
+                            <div style="display: grid; grid-template-columns: repeat(2,1fr); gap: 4px;">
+                                <span>Healthcare:</span><span style="font-weight:600; color:${town.indicators.healthcare.color}">${town.indicators.healthcare.value > 0 ? town.indicators.healthcare.value.toFixed(1) + '/5' : 'No data'}</span>
+                                <span>Education:</span><span style="font-weight:600; color:${town.indicators.education.color}">${town.indicators.education.value > 0 ? town.indicators.education.value.toFixed(1) + '/5' : 'No data'}</span>
+                                <span>Water:</span><span style="font-weight:600; color:${town.indicators.water.color}">${town.indicators.water.value > 0 ? town.indicators.water.value.toFixed(1) + '/5' : 'No data'}</span>
+                                <span>Electricity:</span><span style="font-weight:600; color:${town.indicators.electricity.color}">${town.electricityPercent}%</span>
+                                <span>Roads:</span><span style="font-weight:600; color:${town.indicators.roads.color}">${town.roadsPercent}%</span>
+                            </div>
+                            <button onclick="showTownDetails('${town.townName}')" style="width:100%; margin-top:8px; padding:6px; background:#3b82f6; color:white; border:none; border-radius:6px; cursor:pointer;">
+                                View Details
+                            </button>
+                        </div>
+                    `;
+
+                    marker.bindPopup(popupContent, { maxWidth: 200 });
+                    markers.push(marker);
+                }
+            });
+
+            // Fit bounds to show all markers with more padding
+            if (markers.length > 0) {
+                const group = L.featureGroup(markers);
+                map.fitBounds(group.getBounds(), { padding: [80, 80] }); // Increased padding
+            }
+        }
+
+        function focusOnTown(townName) {
+            const town = allTowns.find(t => t.townName === townName);
+            if (town && town.coordinates) {
+                map.setView([town.coordinates.lat, town.coordinates.lng], 14);
+            }
+        }
+
+        function showTownDetails(townName) {
+            const town = allTowns.find(t => t.townName === townName);
+            if (!town) return;
+
+            const modal = document.getElementById('townModal');
+            document.getElementById('modalTownName').textContent = town.townName;
+            
+            const districtBadge = document.getElementById('modalDistrict');
+            districtBadge.textContent = town.district === 'Ada East' ? 'Ada East' : 'Ada West';
+            districtBadge.className = `town-district ${town.district === 'Ada East' ? 'east' : 'west'}`;
+
+            const indicatorsHtml = `
+                <div class="indicator-detail">
+                    <div class="detail-header">
+                        <span class="detail-name">Healthcare</span>
+                        <span class="detail-value" style="color: ${town.indicators.healthcare.value > 0 ? town.indicators.healthcare.color : '#94a3b8'}">${town.indicators.healthcare.value > 0 ? town.indicators.healthcare.value.toFixed(1) + '/5' : 'No data'}</span>
+                    </div>
+                    ${town.indicators.healthcare.value > 0 ? `
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${(town.indicators.healthcare.value/5)*100}%; background: ${town.indicators.healthcare.color}"></div>
+                    </div>
+                    ` : '<p style="color: #94a3b8; font-size: 12px;">No data available</p>'}
+                </div>
+                <div class="indicator-detail">
+                    <div class="detail-header">
+                        <span class="detail-name">Education</span>
+                        <span class="detail-value" style="color: ${town.indicators.education.value > 0 ? town.indicators.education.color : '#94a3b8'}">${town.indicators.education.value > 0 ? town.indicators.education.value.toFixed(1) + '/5' : 'No data'}</span>
+                    </div>
+                    ${town.indicators.education.value > 0 ? `
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${(town.indicators.education.value/5)*100}%; background: ${town.indicators.education.color}"></div>
+                    </div>
+                    ` : '<p style="color: #94a3b8; font-size: 12px;">No data available</p>'}
+                </div>
+                <div class="indicator-detail">
+                    <div class="detail-header">
+                        <span class="detail-name">Water</span>
+                        <span class="detail-value" style="color: ${town.indicators.water.value > 0 ? town.indicators.water.color : '#94a3b8'}">${town.indicators.water.value > 0 ? town.indicators.water.value.toFixed(1) + '/5' : 'No data'}</span>
+                    </div>
+                    ${town.indicators.water.value > 0 ? `
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${(town.indicators.water.value/5)*100}%; background: ${town.indicators.water.color}"></div>
+                    </div>
+                    ` : '<p style="color: #94a3b8; font-size: 12px;">No data available</p>'}
+                </div>
+                <div class="indicator-detail">
+                    <div class="detail-header">
+                        <span class="detail-name">Electricity</span>
+                        <span class="detail-value" style="color: ${town.indicators.electricity.value > 0 ? town.indicators.electricity.color : '#94a3b8'}">${town.electricityPercent}% coverage</span>
+                    </div>
+                    ${town.indicators.electricity.value > 0 ? `
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${town.electricityPercent}%; background: ${town.indicators.electricity.color}"></div>
+                    </div>
+                    <div style="font-size: 11px; color: #64748b; margin-top: 4px;">Score: ${town.indicators.electricity.value.toFixed(1)}/5</div>
+                    ` : '<p style="color: #94a3b8; font-size: 12px;">No data available</p>'}
+                </div>
+                <div class="indicator-detail">
+                    <div class="detail-header">
+                        <span class="detail-name">Roads</span>
+                        <span class="detail-value" style="color: ${town.indicators.roads.value > 0 ? town.indicators.roads.color : '#94a3b8'}">${town.roadsPercent}% coverage</span>
+                    </div>
+                    ${town.indicators.roads.value > 0 ? `
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${town.roadsPercent}%; background: ${town.indicators.roads.color}"></div>
+                    </div>
+                    <div style="font-size: 11px; color: #64748b; margin-top: 4px;">Score: ${town.indicators.roads.value.toFixed(1)}/5</div>
+                    ` : '<p style="color: #94a3b8; font-size: 12px;">No data available</p>'}
+                </div>
+            `;
+
+            document.getElementById('modalIndicators').innerHTML = indicatorsHtml;
+
+            document.getElementById('modalTimestamp').textContent = town.timestamp ? new Date(town.timestamp).toLocaleString() : 'Not recorded';
+            document.getElementById('modalReporter').textContent = town.reporter || 'Field Officer';
+            document.getElementById('modalNotes').textContent = town.notes || 'No additional notes';
+
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('townModal').style.display = 'none';
+        }
+
+        function refreshData() {
+            fetchTownData();
+        }
+
+        function resetFilters() {
+            document.getElementById('filterEast').checked = true;
+            document.getElementById('filterWest').checked = true;
+            document.getElementById('statusFilter').value = 'all';
+            document.getElementById('searchInput').value = '';
+            filterTowns();
+        }
+
+        // Event listeners
+        window.onclick = function(event) {
+            const modal = document.getElementById('townModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        };
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // Auto-refresh every 5 minutes
+        setInterval(fetchTownData, 300000);
+
+        // Initialize
+        window.onload = function() {
+            initMap();
+            initCharts();
+            fetchTownData();
+        };
+    </script>
+</body>
+</html>

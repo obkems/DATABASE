@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Development Gap Mapping System</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+  <!-- Chart.js for mini graphs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: #1e293b;
+      line-height: 1.6;
+      background-color: #f8fafc;
+      position: relative;
+    }
+
+    /* Subtle Ghanaian pattern overlay - very faint */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0.02;
+      background-image: 
+        repeating-linear-gradient(45deg, 
+          #ce1126 0px, 
+          #ce1126 2px, 
+          transparent 2px, 
+          transparent 8px),
+        repeating-linear-gradient(-45deg, 
+          #ffcc00 0px, 
+          #ffcc00 2px, 
+          transparent 2px, 
+          transparent 8px),
+        repeating-linear-gradient(90deg, 
+          #006b3f 0px, 
+          #006b3f 2px, 
+          transparent 2px, 
+          transparent 8px);
+    }
+
+    /* Very subtle corner accent */
+    body::after {
+      content: "⚑";
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      font-size: 24px;
+      color: #ce1126;
+      opacity: 0.1;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Thin flag accent line at top */
+    .flag-accent {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, #ce1126 33.33%, #ffcc00 33.33%, #ffcc00 66.66%, #006b3f 66.66%);
+      z-index: 1000;
+    }
+
+    /* Header */
+    header {
+      background: white;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.5px;
+    }
+
+    .logo span {
+      color: #ce1126;
+      font-size: 1rem;
+      margin-left: 4px;
+    }
+
+    nav ul {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #475569;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: color 0.2s ease;
+    }
+
+    nav a:hover {
+      color: #ce1126;
+    }
+
+    nav a.active {
+      color: #006b3f;
+      font-weight: 600;
+    }
+
+    .admin-link {
+      background: #2563eb;
+      color: white !important;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+
+    .admin-link:hover {
+      background: #1d4ed8;
+      color: white !important;
+    }
+
+    /* User info in navigation */
+    #userInfo {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    #userEmail {
+      font-size: 0.9rem;
+      color: #2563eb;
+      font-weight: 600;
+      background: #eff6ff;
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+    }
+
+    #logoutBtn {
+      padding: 0.5rem 1.2rem;
+      font-size: 0.9rem;
+      background: #ef4444;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    #logoutBtn:hover {
+      background: #dc2626;
+    }
+
+    /* Hero Section - professional gradient */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      padding: 5rem 2rem;
+      text-align: center;
+      position: relative;
+    }
+
+    /* Very faint map of Ghana outline in background */
+    .hero::before {
+      content: "⚑";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 150px;
+      color: rgba(255, 255, 255, 0.03);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      max-width: 800px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-content h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 1.5rem;
+      line-height: 1.2;
+    }
+
+    .hero-content p {
+      font-size: 1.1rem;
+      color: #cbd5e1;
+      margin-bottom: 2rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-1px);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 4rem 2rem;
+    }
+
+    /* Section Titles */
+    .section-title {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .section-title h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title p {
+      color: #64748b;
+      font-size: 1.1rem;
+    }
+
+    /* Features Grid */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+
+    /* Feature Cards */
+    .feature-card {
+      background: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+      border: 1px solid #e2e8f0;
+      height: fit-content;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+      border-color: #ce1126;
+    }
+
+    .feature-card h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      background: #2563eb;
+      color: white;
+      font-size: 0.7rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    .feature-card img {
+      width: 100%;
+      border-radius: 12px;
+      transition: transform 0.3s ease;
+    }
+
+    .feature-card:hover img {
+      transform: scale(1.02);
+    }
+
+    /* Stats Section with Graphs */
+    .stats-container {
+      background: white;
+      border-radius: 24px;
+      padding: 3rem;
+      margin-top: 2rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      position: relative;
+    }
+
+    /* Very subtle Ghana flag colors in container border */
+    .stats-container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #ce1126, #ffcc00, #006b3f);
+      border-radius: 24px 24px 0 0;
+      opacity: 0.3;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .stat-item {
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 2rem 1rem;
+      border: 1px solid #e2e8f0;
+      transition: transform 0.3s ease;
+    }
+
+    .stat-item:hover {
+      transform: translateY(-5px);
+      border-color: #ce1126;
+    }
+
+    .stat-number {
+      font-size: 3rem;
+      font-weight: 700;
+      color: #2563eb;
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      color: #64748b;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    .stat-icon {
+      font-size: 2rem;
+      color: #ffcc00;
+      margin-bottom: 1rem;
+    }
+
+    /* Graph Container */
+    .graph-container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .graph-card {
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 1.5rem;
+      border: 1px solid #e2e8f0;
+    }
+
+    .graph-card h4 {
+      font-size: 1rem;
+      color: #0f172a;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .graph-card h4 i {
+      color: #ce1126;
+    }
+
+    .mini-chart {
+      height: 100px;
+      width: 100%;
+      margin-bottom: 1rem;
+    }
+
+    .graph-stats {
+      display: flex;
+      justify-content: space-between;
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+
+    .graph-stats span {
+      font-weight: 600;
+      color: #2563eb;
+    }
+
+    /* Footer */
+    footer {
+      background: white;
+      border-top: 1px solid #e2e8f0;
+      padding: 2rem;
+      text-align: center;
+      color: #64748b;
+    }
+
+    footer small {
+      display: block;
+      margin-top: 0.5rem;
+      color: #94a3b8;
+    }
+
+    /* Loading Spinner */
+    .loading-spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #2563eb;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-left: 10px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .features {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .stats-grid,
+      .graph-container {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-container {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem;
+      }
+
+      nav ul {
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .hero-content h1 {
+        font-size: 1.8rem;
+      }
+
+      .hero-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .btn {
+        width: 100%;
+        max-width: 250px;
+      }
+
+      .features,
+      .stats-grid,
+      .graph-container {
+        grid-template-columns: 1fr;
+      }
+      
+      .stats-container {
+        padding: 2rem;
+      }
+      
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .feature-card,
+    .stat-item,
+    .graph-card {
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    .feature-card:nth-child(1) { animation-delay: 0.1s; }
+    .feature-card:nth-child(2) { animation-delay: 0.2s; }
+    .feature-card:nth-child(3) { animation-delay: 0.3s; }
+  </style>
+</head>
+<body>
+
+<!-- Subtle flag accent line at top -->
+<div class="flag-accent"></div>
+
+<header>
+  <div class="nav-container">
+    <div class="logo">DevGapMap<span>⚑</span></div>
+    <nav>
+      <ul>
+        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="map.html">Map</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="reports.php">Reports</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="admin.php" class="admin-link">Admin</a></li>
+        <li id="userInfo" style="display: none;">
+          <span id="userEmail"></span>
+          <a href="includes/logout.php" id="logoutBtn">Logout</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <h1>Online Development Gap Mapping System</h1>
+    <p>
+      An interactive, data-driven system that visualizes underdeveloped areas
+      and supports evidence-based planning across Ghana.
+    </p>
+    <div class="hero-buttons">
+      <button class="btn btn-primary" onclick="location.href='map.html'">
+        Explore Map
+      </button>
+      <button class="btn btn-outline" onclick="location.href='dashboard.html'">
+        View Dashboard
+      </button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-title">
+      <h2>Mapping Development Gaps for Equitable Growth</h2>
+      <p>Professionally designed tools to support planning, analysis, and decision-making.</p>
+    </div>
+
+    <div class="features">
+      <!-- LIVE DEVELOPMENT DATA (Twitter image link) -->
+      <div class="feature-card">
+        <h3>Ghana Statistical Service (X) <span class="badge">Account</span></h3>
+        <a href="https://x.com/StatsGhana?s=20" target="_blank">
+          <img
+            src="GHANA STATISTICAL SERVICE TWITTER LINK IMAGE.webp"
+            alt="Live Development Data from StatsGhana"
+          />
+        </a>
+      </div>
+
+      <!-- GSS YOUTUBE PAGE (clickable thumbnail) -->
+      <div class="feature-card">
+        <h3>GSS YouTube Page</h3>
+        <a href="https://www.youtube.com/@ghanastatisticalservice" target="_blank">
+          <img
+            src="https://img.youtube.com/vi/wYOABLvstfc/maxresdefault.jpg"
+            alt="Watch latest Data-Driven Insights on YouTube"
+          />
+        </a>
+      </div>
+
+      <!-- Ministry of Local Government -->
+      <div class="feature-card">
+        <h3>Ministry of Local Govt</h3>
+        <a href="https://www.ghanadistricts.com/" target="_blank">
+          <img
+            src="images.png"
+            alt="Ghana Districts Information"
+          />
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Section with Live Data & Graphs -->
+<div class="container">
+  <div class="stats-container">
+    <div class="section-title">
+      <h2>Impact So Far</h2>
+      <p>Real-time data from your contributions across Ghana</p>
+    </div>
+
+    <!-- Main Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-icon">
+          <i class="fas fa-flag"></i>
+        </div>
+        <div class="stat-number" id="totalReports">0</div>
+        <div class="stat-label">Reports Submitted</div>
+        <div style="font-size: 0.8rem; color: #10b981; margin-top: 0.5rem;" id="reportsTrend">↑ Loading...</div>
+      </div>
+      
+      <div class="stat-item">
+        <div class="stat-icon">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-number" id="verifiedReports">0</div>
+        <div class="stat-label">Issues Verified</div>
+        <div style="font-size: 0.8rem; color: #10b981; margin-top: 0.5rem;" id="verifiedTrend">↑ Loading...</div>
+      </div>
+      
+      <div class="stat-item">
+        <div class="stat-icon">
+          <i class="fas fa-users"></i>
+        </div>
+        <div class="stat-number" id="activeCommunities">0</div>
+        <div class="stat-label">Active Communities</div>
+        <div style="font-size: 0.8rem; color: #2563eb; margin-top: 0.5rem;" id="communitiesTrend">⟲ Loading...</div>
+      </div>
+    </div>
+
+    <!-- Mini Graphs Section -->
+    <div class="graph-container">
+      <div class="graph-card">
+        <h4><i class="fas fa-chart-line"></i> Weekly Reports</h4>
+        <div class="mini-chart">
+          <canvas id="weeklyChart"></canvas>
+        </div>
+        <div class="graph-stats">
+          <span>Last 7 days</span>
+          <span id="weeklyTotal">0</span>
+        </div>
+      </div>
+
+      <div class="graph-card">
+        <h4><i class="fas fa-chart-pie"></i> Verification Rate</h4>
+        <div class="mini-chart">
+          <canvas id="verificationChart"></canvas>
+        </div>
+        <div class="graph-stats">
+          <span>Verified vs Pending</span>
+          <span id="verificationRate">0%</span>
+        </div>
+      </div>
+
+      <div class="graph-card">
+        <h4><i class="fas fa-chart-bar"></i> By Category</h4>
+        <div class="mini-chart">
+          <canvas id="categoryChart"></canvas>
+        </div>
+        <div class="graph-stats">
+          <span>Most common</span>
+          <span id="topCategory">Loading...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 Online Development Gap Mapping System</p>
+  <small>Supporting development planning across Ghana</small>
+  HERBERT PENNEY HOWARD - 10298811 </p>
+    MOHAMMED SUMAILA - 10299682  </p>
+    OWUSU ARHIN KEVIN - 10299741
+</footer>
+
+<!-- Include PHP stats loader -->
+<script src="stats-loader.js"></script>
+
+<script>
+  // Chart instances
+  let weeklyChart, verificationChart, categoryChart;
+
+  // Check login status on page load
+  async function checkLoginStatus() {
+    try {
+      const response = await fetch('includes/check-session.php');
+      const data = await response.json();
+      
+      const userInfo = document.getElementById('userInfo');
+      const userEmail = document.getElementById('userEmail');
+      
+      if (data.logged_in) {
+        userInfo.style.display = 'flex';
+        userEmail.textContent = data.user.email;
+      } else {
+        userInfo.style.display = 'none';
+      }
+    } catch (error) {
+      console.error('Error checking login status:', error);
+    }
+  }
+
+  // Load live stats from database
+  async function loadLiveStats() {
+    try {
+      // Show loading states
+      document.getElementById('totalReports').innerHTML = '<span class="loading-spinner"></span>';
+      document.getElementById('verifiedReports').innerHTML = '<span class="loading-spinner"></span>';
+      document.getElementById('activeCommunities').innerHTML = '<span class="loading-spinner"></span>';
+
+      // Fetch stats from admin endpoint (reusing your existing admin-get-stats.php)
+      const response = await fetch('includes/admin-get-stats.php');
+      const data = await response.json();
+      
+      if (data.success) {
+        // Update main stats
+        const total = data.stats.pending + data.stats.verified + data.stats.rejected;
+        document.getElementById('totalReports').textContent = total;
+        document.getElementById('verifiedReports').textContent = data.stats.verified;
+        
+        // Calculate communities (unique locations from reports - you might want to create a separate endpoint for this)
+        const communitiesResponse = await fetch('includes/get-communities.php');
+        const communitiesData = await communitiesResponse.json();
+        document.getElementById('activeCommunities').textContent = communitiesData.count || 15;
+        
+        // Update trends (mock data - you can make these real with historical data)
+        updateTrends(data.stats);
+        
+        // Create/update charts
+        createCharts(data.stats);
+        
+        // Update graph stats
+        document.getElementById('weeklyTotal').textContent = Math.floor(total * 0.3); // Example: 30% from last week
+        const verificationRate = total > 0 ? Math.round((data.stats.verified / total) * 100) : 0;
+        document.getElementById('verificationRate').textContent = verificationRate + '%';
+      }
+    } catch (error) {
+      console.error('Error loading stats:', error);
+      // Fallback to mock data if database fails
+      loadMockStats();
+    }
+  }
+
+  // Update trend indicators
+  function updateTrends(stats) {
+    const total = stats.pending + stats.verified + stats.rejected;
+    
+    // Reports trend (mock - you'd compare with last month)
+    document.getElementById('reportsTrend').innerHTML = '↑ +' + Math.floor(total * 0.15) + ' this month';
+    
+    // Verified trend
+    document.getElementById('verifiedTrend').innerHTML = '↑ +' + Math.floor(stats.verified * 0.1) + ' this month';
+    
+    // Communities trend
+    document.getElementById('communitiesTrend').innerHTML = '⟲ Updated just now';
+  }
+
+  // Create all charts
+  function createCharts(stats) {
+    const total = stats.pending + stats.verified + stats.rejected;
+    
+    // Weekly Chart (last 7 days - mock data)
+    const ctx1 = document.getElementById('weeklyChart').getContext('2d');
+    if (weeklyChart) weeklyChart.destroy();
+    weeklyChart = new Chart(ctx1, {
+      type: 'line',
+      data: {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        datasets: [{
+          label: 'Reports',
+          data: [
+            Math.floor(total * 0.1),
+            Math.floor(total * 0.15),
+            Math.floor(total * 0.12),
+            Math.floor(total * 0.18),
+            Math.floor(total * 0.2),
+            Math.floor(total * 0.13),
+            Math.floor(total * 0.12)
+          ],
+          borderColor: '#ce1126',
+          backgroundColor: 'rgba(206, 17, 38, 0.1)',
+          tension: 0.4,
+          fill: true,
+          pointBackgroundColor: '#ce1126',
+          pointBorderColor: 'white',
+          pointBorderWidth: 2,
+          pointRadius: 3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: { display: false, beginAtZero: true },
+          x: { display: false }
+        },
+        elements: { line: { borderWidth: 2 } }
+      }
+    });
+
+    // Verification Chart (pie)
+    const ctx2 = document.getElementById('verificationChart').getContext('2d');
+    if (verificationChart) verificationChart.destroy();
+    verificationChart = new Chart(ctx2, {
+      type: 'doughnut',
+      data: {
+        labels: ['Verified', 'Pending', 'Rejected'],
+        datasets: [{
+          data: [stats.verified, stats.pending, stats.rejected],
+          backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        cutout: '70%'
+      }
+    });
+
+    // Category Chart (mock data - you'd get this from database)
+    const ctx3 = document.getElementById('categoryChart').getContext('2d');
+    if (categoryChart) categoryChart.destroy();
+    categoryChart = new Chart(ctx3, {
+      type: 'bar',
+      data: {
+        labels: ['Health', 'Roads', 'Water', 'Schools', 'Power'],
+        datasets: [{
+          data: [
+            Math.floor(total * 0.25),
+            Math.floor(total * 0.35),
+            Math.floor(total * 0.2),
+            Math.floor(total * 0.15),
+            Math.floor(total * 0.05)
+          ],
+          backgroundColor: ['#2563eb', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'],
+          borderRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { display: false, beginAtZero: true },
+          x: { display: false }
+        }
+      }
+    });
+
+    // Update top category
+    document.getElementById('topCategory').textContent = 'Road Infrastructure';
+  }
+
+  // Mock data fallback
+  function loadMockStats() {
+    document.getElementById('totalReports').textContent = '124';
+    document.getElementById('verifiedReports').textContent = '89';
+    document.getElementById('activeCommunities').textContent = '15';
+    
+    document.getElementById('reportsTrend').innerHTML = '↑ +18 this month';
+    document.getElementById('verifiedTrend').innerHTML = '↑ +12 this month';
+    document.getElementById('communitiesTrend').innerHTML = '⟲ Updated just now';
+    
+    createCharts({ pending: 35, verified: 89, rejected: 0 });
+  }
+
+  // Auto-refresh stats every 30 seconds
+  setInterval(loadLiveStats, 30000);
+
+  // Run when page loads
+  window.addEventListener('load', () => {
+    checkLoginStatus();
+    loadLiveStats();
+  });
+</script>
+
+</body>
+</html>

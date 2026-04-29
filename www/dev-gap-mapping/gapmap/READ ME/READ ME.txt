@@ -1,0 +1,45 @@
+LOCAL HOST FOR PC ONLY:
+
+http://localhost/dev-gap-mapping/gapmap/index.html
+
+
+LOCAL HOST FOR PHONE and PC:
+
+http://192.168.100.7/dev-gap-mapping/gapmap/index.html
+
+or scan QR-code
+
+
+excel sheet:
+
+https://docs.google.com/spreadsheets/d/1tc8q_d00hOFXX-b3JQmeuXXJ-owtmdpTlqf-iijYucA/edit?gid=1707160156#gid=1707160156
+
+
+
+
+super admin dashboard login:
+
+email: howardherbert822@gmail.com
+password:FR........day@01
+
+
+
+API:
+
+AIzaSyAt6c4-B3DDPhHQLKtopZWvlyga6b8DZpM
+
+google sheet ID:
+
+1tc8q_d00hOFXX-b3JQmeuXXJ-owtmdpTlqf-iijYucA
+
+
+
+excel GID
+
+Ada east districts: [gid=1707160156]
+Ada west districts: [gid=678398399]
+Heathcare: [gid=717829069]
+Roads: [gid=264402021]
+Electricity: [gid=684820215]
+Schools: [gid=1349489466]
+Water: [gid=1435261657]
